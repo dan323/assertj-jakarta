@@ -18,6 +18,7 @@ package io.github.dan323.assertj.jakarta.validation.api;
 import org.assertj.core.api.InstanceOfAssertFactory;
 
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 
 /// [InstanceOfAssertFactory] instances for Jakarta Validation types.
 ///
@@ -43,5 +44,9 @@ public interface InstanceOfAssertFactories {
     return new InstanceOfAssertFactory<>(Iterable.class,
                                          actual -> new ConstraintViolationsAssert<>((Iterable<ConstraintViolation<T>>) actual));
   }
+
+  /// [InstanceOfAssertFactory] for a [ConstraintViolationException].
+  InstanceOfAssertFactory<ConstraintViolationException, ConstraintViolationExceptionAssert> CONSTRAINT_VIOLATION_EXCEPTION = new InstanceOfAssertFactory<>(ConstraintViolationException.class,
+                                                                                                                                                           Assertions::assertThat);
 
 }
