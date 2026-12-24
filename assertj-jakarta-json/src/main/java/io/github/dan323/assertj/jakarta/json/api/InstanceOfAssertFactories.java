@@ -17,6 +17,8 @@ package io.github.dan323.assertj.jakarta.json.api;
 
 import org.assertj.core.api.InstanceOfAssertFactory;
 
+import jakarta.json.JsonArray;
+import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
 
 /// [InstanceOfAssertFactory] instances for Jakarta JSON Processing types.
@@ -27,6 +29,14 @@ public interface InstanceOfAssertFactories {
 
   /// [InstanceOfAssertFactory] for a [JsonValue].
   InstanceOfAssertFactory<JsonValue, JsonValueAssert> JSON_VALUE = new InstanceOfAssertFactory<>(JsonValue.class,
+                                                                                                 Assertions::assertThat);
+
+  /// [InstanceOfAssertFactory] for a [JsonObject].
+  InstanceOfAssertFactory<JsonObject, JsonObjectAssert> JSON_OBJECT = new InstanceOfAssertFactory<>(JsonObject.class,
+                                                                                                    Assertions::assertThat);
+
+  /// [InstanceOfAssertFactory] for a [JsonArray].
+  InstanceOfAssertFactory<JsonArray, JsonArrayAssert> JSON_ARRAY = new InstanceOfAssertFactory<>(JsonArray.class,
                                                                                                  Assertions::assertThat);
 
 }

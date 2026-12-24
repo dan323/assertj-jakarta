@@ -311,4 +311,50 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     }
   }
 
+  /// Verifies that the actual [JsonValue] is a JSON object and returns assertions for it.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// // this assertion succeeds
+  /// assertThat(Json.createReader(new StringReader("{\"name\":\"Ada\"}")).readValue()).asJsonObject();
+  ///
+  /// // this assertion fails
+  /// assertThat(Json.createReader(new StringReader("[1]")).readValue()).asJsonObject();
+  /// ```
+  ///
+  /// @return a new assertion object for the JSON object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON object.
+  public JsonObjectAssert asJsonObject() {
+    isNotNull();
+    if (!(actual instanceof JsonObject object)) {
+      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.OBJECT));
+    }
+    return new JsonObjectAssert(object).as(info.descriptionText());
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON array and returns assertions for it.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// // this assertion succeeds
+  /// assertThat(Json.createReader(new StringReader("[1]")).readValue()).asJsonArray();
+  ///
+  /// // this assertion fails
+  /// assertThat(Json.createReader(new StringReader("{}")).readValue()).asJsonArray();
+  /// ```
+  ///
+  /// @return a new assertion object for the JSON array.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON array.
+  public JsonArrayAssert asJsonArray() {
+    isNotNull();
+    if (!(actual instanceof JsonArray array)) {
+      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.ARRAY));
+    }
+    return new JsonArrayAssert(array).as(info.descriptionText());
+  }
+
 }

@@ -42,6 +42,12 @@ This section describes the assertions provided by AssertJ Jakarta JSON Processin
 
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isEqualToJson(java.lang.String)[`isEqualToJson`]
 |Verifies that the actual `JsonValue` is equal to the given JSON document, ignoring whitespace and the order of object keys. Numbers are compared as by `JsonNumber.equals`.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#asJsonObject()[`asJsonObject`]
+|Verifies that the actual `JsonValue` is a JSON object and returns assertions for it.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#asJsonArray()[`asJsonArray`]
+|Verifies that the actual `JsonValue` is a JSON array and returns assertions for it.
 |===
 
 [source,java]
@@ -52,6 +58,30 @@ include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=values
 [source,java]
 ----
 include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=more-values,indent=0]
+----
+
+== JsonObject and JsonArray
+
+A `JsonObject` has all the `Map` {assertj-core-javadoc}/org.assertj.core/org/assertj/core/api/AbstractMapAssert.html#method-summary[assertions], and a `JsonArray` all the `List` {assertj-core-javadoc}/org.assertj.core/org/assertj/core/api/AbstractListAssert.html#method-summary[assertions].
+The following are also available.
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonObjectAssert.html#at(java.lang.String)[`JsonObject` `at`]
+|Navigates to the value referenced by a JSON Pointer.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonArrayAssert.html#at(java.lang.String)[`JsonArray` `at`]
+|Navigates to the value referenced by a JSON Pointer.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#hasValueType(jakarta.json.JsonValue.ValueType)[`hasValueType`], `doesNotHaveValueAt`, `isEqualToJson`
+|Also available on `JsonObject` and `JsonArray`, with the same behavior as on `JsonValue`.
+|===
+
+[source,java]
+----
+include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=structures,indent=0]
 ----
 
 [[asinstanceof]]
