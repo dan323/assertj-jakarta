@@ -34,7 +34,7 @@ This section describes the assertions provided by AssertJ Jakarta JSON Processin
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#hasSize(int)[`hasSize`]
 |Verifies that the actual `JsonValue` is a JSON object or array with the given number of entries or elements.
 
-|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#containsKeys(java.lang.String...)[`containsKeys`]
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#containsKeys(java.lang.String\...)[`containsKeys`]
 |Verifies that the actual `JsonValue` is a JSON object containing the given keys.
 
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#doesNotHaveValueAt(java.lang.String)[`doesNotHaveValueAt`]

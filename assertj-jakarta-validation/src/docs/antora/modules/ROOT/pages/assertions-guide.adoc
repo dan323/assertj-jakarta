@@ -24,7 +24,7 @@ In addition to `Iterable` {assertj-core-javadoc}/org.assertj.core/org/assertj/co
 |{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasViolationWithMessage(java.lang.String,java.lang.String)[`hasViolationWithMessage`]
 |Verifies that the constraint violations contain a violation with the given interpolated message at the given property path.
 
-|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasViolationsExactlyAt(java.lang.String...)[`hasViolationsExactlyAt`]
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasViolationsExactlyAt(java.lang.String\...)[`hasViolationsExactlyAt`]
 |Verifies that the constraint violations are at exactly the given property paths, in any order and however many there are at each path.
 |===
 
