@@ -3,12 +3,13 @@
 [AssertJ](https://assertj.github.io/doc/) assertions for Jakarta EE APIs.
 This is a community project, not part of the AssertJ organization.
 
-| Module                       | Entry point (`io.github.dan323.assertj.jakarta.*`) | Assertions                                      |
-|------------------------------|----------------------------------------------------|-------------------------------------------------|
-| `assertj-jakarta-validation` | `validation.api.Assertions` | `hasViolation`, `hasNoViolationsAt`, `doesNotHaveViolation`, `hasViolationWithMessage`, `hasViolationsExactlyAt` |
-| `assertj-jakarta-json` | `json.api.Assertions` | `hasValueType`, `isString`, `at`, `isNumber`, `isTrue`, `isFalse`, `isJsonNull`, `hasSize`, `containsKeys`, `doesNotHaveValueAt`, `isEqualToJson` |
-| `assertj-jakarta-ws-rs` | `ws.rs.api.Assertions` | `hasStatus`, `hasMediaType`, `hasHeader`, `isSuccessful`, `isRedirection`, `isClientError`, `isServerError`, `doesNotHaveHeader`, `hasLocation`, `hasCookie`, `hasNoEntity`, `hasLink` |
+| Module                       | Entry point (`io.github.dan323.assertj.jakarta.*`) | Assertions                                                                                                                                                                                                    |
+|------------------------------|----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `assertj-jakarta-validation` | `validation.api.Assertions`                        | `hasViolation`, `hasNoViolationsAt`, `doesNotHaveViolation`, `hasViolationWithMessage`, `hasViolationsExactlyAt`, `constraintViolations` (from a `ConstraintViolationException`)                              |
+| `assertj-jakarta-json`       | `json.api.Assertions`                              | `hasValueType`, `isString`, `at`, `isNumber`, `isTrue`, `isFalse`, `isJsonNull`, `hasSize`, `containsKeys`, `doesNotHaveValueAt`, `isEqualToJson`, `asJsonObject`, `asJsonArray`                              |
+| `assertj-jakarta-ws-rs`      | `ws.rs.api.Assertions`                             | `hasStatus`, `hasMediaType`, `hasHeader`, `isSuccessful`, `isRedirection`, `isClientError`, `isServerError`, `doesNotHaveHeader`, `hasLocation`, `hasCookie`, `hasNoEntity`, `hasLink`, `hasEntity`, `entity` |
 
+`assertThat` on a `JsonObject` or `JsonArray` also offers the AssertJ `Map` or `List` assertions, and on a `ConstraintViolationException` the `Throwable` ones.
 Each module also has an `InstanceOfAssertFactories` interface for `asInstanceOf`.
 The Jakarta APIs have `provided` scope: bring your own version and implementation.
 
