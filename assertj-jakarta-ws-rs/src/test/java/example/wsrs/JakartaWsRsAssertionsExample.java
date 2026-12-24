@@ -27,6 +27,7 @@ import java.net.URI;
 
 import org.junit.jupiter.api.Test;
 
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
@@ -80,6 +81,17 @@ class JakartaWsRsAssertionsExample {
                         .entity(String.class)
                         .isEqualTo("Ada");
     // end::entity[]
+  }
+
+  @Test
+  void webApplicationException() {
+    // tag::web-application-exception[]
+    NotFoundException exception = new NotFoundException("No such user");
+
+    assertThat(exception).hasMessage("No such user")
+                         .response()
+                         .hasStatus(Response.Status.NOT_FOUND);
+    // end::web-application-exception[]
   }
 
   @Test

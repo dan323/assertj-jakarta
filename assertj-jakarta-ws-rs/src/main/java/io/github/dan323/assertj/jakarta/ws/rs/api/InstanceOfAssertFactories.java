@@ -17,6 +17,7 @@ package io.github.dan323.assertj.jakarta.ws.rs.api;
 
 import org.assertj.core.api.InstanceOfAssertFactory;
 
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
 /// [InstanceOfAssertFactory] instances for Jakarta RESTful Web Services types.
@@ -28,5 +29,9 @@ public interface InstanceOfAssertFactories {
   /// [InstanceOfAssertFactory] for a [Response].
   InstanceOfAssertFactory<Response, ResponseAssert> RESPONSE = new InstanceOfAssertFactory<>(Response.class,
                                                                                              Assertions::assertThat);
+
+  /// [InstanceOfAssertFactory] for a [WebApplicationException].
+  InstanceOfAssertFactory<WebApplicationException, WebApplicationExceptionAssert> WEB_APPLICATION_EXCEPTION = new InstanceOfAssertFactory<>(WebApplicationException.class,
+                                                                                                                                            Assertions::assertThat);
 
 }

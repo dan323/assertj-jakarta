@@ -81,6 +81,23 @@ Call `bufferEntity()` first to read it more than once.
 include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=entity,indent=0]
 ----
 
+== WebApplicationException
+
+`assertThat` of a `WebApplicationException`, or of a subclass such as `NotFoundException`, offers all the `Throwable` assertions.
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/WebApplicationExceptionAssert.html#response()[`response`]
+|Navigates to the response of the exception.
+|===
+
+[source,java]
+----
+include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=web-application-exception,indent=0]
+----
+
 [[asinstanceof]]
 == Type-specific assertions with asInstanceOf
 
