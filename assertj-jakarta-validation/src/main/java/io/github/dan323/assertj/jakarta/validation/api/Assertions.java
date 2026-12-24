@@ -18,6 +18,7 @@ package io.github.dan323.assertj.jakarta.validation.api;
 import java.util.Set;
 
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 
 /// The entry point for all Jakarta Validation assertions.
 ///
@@ -32,6 +33,14 @@ public class Assertions implements InstanceOfAssertFactories {
   /// @return the created assertion
   public static <T> ConstraintViolationsAssert<T> assertThat(final Set<ConstraintViolation<T>> actual) {
     return new ConstraintViolationsAssert<>(actual);
+  }
+
+  /// Creates an assertion for the given [ConstraintViolationException].
+  ///
+  /// @param actual the actual value
+  /// @return the created assertion
+  public static ConstraintViolationExceptionAssert assertThat(final ConstraintViolationException actual) {
+    return new ConstraintViolationExceptionAssert(actual);
   }
 
   /// protected to avoid direct instantiation but allowing subclassing.

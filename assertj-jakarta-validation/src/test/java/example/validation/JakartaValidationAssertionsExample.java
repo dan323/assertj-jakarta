@@ -28,6 +28,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.Email;
@@ -62,6 +63,17 @@ class JakartaValidationAssertionsExample {
                           .hasViolationWithMessage("email", "not a valid email")
                           .hasViolationsExactlyAt("email");
     // end::more-violations[]
+  }
+
+  @Test
+  void exception() {
+    // tag::exception[]
+    var exception = new ConstraintViolationException(validator.validate(new User("Ada", "not an email")));
+
+    assertThat(exception).hasMessageContaining("email")
+                         .constraintViolations()
+                         .hasViolation("email", Email.class);
+    // end::exception[]
   }
 
   @Test

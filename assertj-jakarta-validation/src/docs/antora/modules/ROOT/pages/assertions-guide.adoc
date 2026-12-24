@@ -41,6 +41,23 @@ include::example$java/example/validation/JakartaValidationAssertionsExample.java
 NOTE: `hasViolationWithMessage` compares the interpolated message.
 Unless the constraint declares a literal `message`, it depends on the default locale.
 
+== ConstraintViolationException
+
+In addition to `Throwable` {assertj-core-javadoc}/org.assertj.core/org/assertj/core/api/AbstractThrowableAssert.html#method-summary[assertions], the following is available.
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationExceptionAssert.html#constraintViolations()[`constraintViolations`]
+|Navigates to the constraint violations of the exception.
+|===
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=exception,indent=0]
+----
+
 [[asinstanceof]]
 == Type-specific assertions with asInstanceOf
 
