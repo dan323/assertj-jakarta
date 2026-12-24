@@ -17,6 +17,8 @@ package io.github.dan323.assertj.jakarta.ws.rs.api;
 
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldContainHeader.shouldContainHeader;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveCookie.shouldHaveCookie;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveEntity.shouldHaveEntity;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveEntityOfType.shouldHaveEntityOfType;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveHeader.shouldHaveHeader;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveLink.shouldHaveLink;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveLocation.shouldHaveLocation;
@@ -31,6 +33,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.assertj.core.api.AbstractAssert;
+import org.assertj.core.api.ObjectAssert;
 
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
@@ -300,6 +303,74 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
       throw assertionError(shouldHaveStatusFamily(actual, family));
     }
     return myself;
+  }
+
+  /// Verifies that the actual [Response] has an entity.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// // this assertion succeeds
+  /// assertThat(Response.ok("Ada").build()).hasEntity();
+  ///
+  /// // this assertion fails
+  /// assertThat(Response.noContent().build()).hasEntity();
+  /// ```
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual [Response] has no entity.
+  /// @throws IllegalStateException if the response is closed.
+  public ResponseAssert hasEntity() {
+    isNotNull();
+    if (!actual.hasEntity()) {
+      throw assertionError(shouldHaveEntity(actual));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] has an entity of the given type and navigates to it.
+  ///
+  /// An entity which already has the given type is returned as is, as in a response built on the server.
+  /// Otherwise it is read with [Response#readEntity(Class)], as in a response received by a client.
+  /// Reading consumes the entity stream: call [Response#bufferEntity()] first to read it more than once.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok("Ada").build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).entity(String.class).isEqualTo("Ada");
+  ///
+  /// // this assertion fails
+  /// assertThat(response).entity(Integer.class);
+  /// ```
+  ///
+  /// @param <T> the type of the entity
+  /// @param type the type of the entity.
+  /// @return a new assertion object for the entity.
+  /// @throws NullPointerException if the type is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
+  /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
+  public <T> ObjectAssert<T> entity(Class<T> type) {
+    requireNonNull(type, "The entity type should not be null");
+    hasEntity();
+    return new ObjectAssert<>(readEntity(type)).as(info.descriptionText());
+  }
+
+  private <T> T readEntity(Class<T> type) {
+    Object entity = actual.getEntity();
+    if (type.isInstance(entity)) {
+      return type.cast(entity);
+    }
+    try {
+      return actual.readEntity(type);
+    } catch (IllegalStateException e) {
+      // thrown by responses built on the server, which have nothing to read from
+      throw assertionError(shouldHaveEntityOfType(actual, type));
+    }
   }
 
 }

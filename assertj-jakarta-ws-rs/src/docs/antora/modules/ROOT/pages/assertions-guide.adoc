@@ -60,6 +60,27 @@ include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=respon
 include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=more-response,indent=0]
 ----
 
+== Response entity
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasEntity()[`hasEntity`]
+|Verifies that the actual `Response` has an entity.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#entity(java.lang.Class)[`entity`]
+|Verifies that the actual `Response` has an entity of the given type and navigates to it.
+|===
+
+A response built on the server returns its entity as is, while the entity of a response received by a client is read from its stream.
+Call `bufferEntity()` first to read it more than once.
+
+[source,java]
+----
+include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=entity,indent=0]
+----
+
 [[asinstanceof]]
 == Type-specific assertions with asInstanceOf
 

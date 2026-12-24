@@ -72,6 +72,17 @@ class JakartaWsRsAssertionsExample {
   }
 
   @Test
+  void entity() {
+    // tag::entity[]
+    Response response = Response.ok("Ada").build();
+
+    assertThat(response).hasEntity()
+                        .entity(String.class)
+                        .isEqualTo("Ada");
+    // end::entity[]
+  }
+
+  @Test
   void factory() {
     // tag::factory[]
     Object actual = Response.noContent().build();
