@@ -23,6 +23,9 @@ import static io.github.dan323.assertj.jakarta.json.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.json.api.InstanceOfAssertFactories.JSON_VALUE;
 // end::imports[]
 
+import java.io.StringReader;
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.Test;
 
 import jakarta.json.Json;
@@ -43,6 +46,25 @@ class JakartaJsonAssertionsExample {
     assertThat(user).hasValueType(JsonValue.ValueType.OBJECT);
     assertThat(user).at("/address/city").isString("London");
     // end::values[]
+  }
+
+  @Test
+  void moreValues() {
+    // tag::more-values[]
+    JsonValue profile = Json.createReader(new StringReader("""
+        {"name": "Ada", "age": 36, "score": 9.5, "tags": ["a", "b"],
+         "trueField": true, "falseField": false, "nullField": null}""")).readValue();
+
+    assertThat(profile).at("/age").isNumber(36);
+    assertThat(profile).at("/score").isNumber(new BigDecimal("9.5"));
+    assertThat(profile).at("/trueField").isTrue();
+    assertThat(profile).at("/falseField").isFalse();
+    assertThat(profile).at("/nullField").isJsonNull();
+    assertThat(profile).at("/tags").hasSize(2);
+    assertThat(profile).containsKeys("name", "age");
+    assertThat(profile).doesNotHaveValueAt("/password");
+    assertThat(profile).at("/tags").isEqualToJson("[\"a\", \"b\"]");
+    // end::more-values[]
   }
 
   @Test

@@ -16,11 +16,42 @@ This section describes the assertions provided by AssertJ Jakarta JSON Processin
 
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#at(java.lang.String)[`at`]
 |Navigates to the value referenced by a https://www.rfc-editor.org/rfc/rfc6901[JSON Pointer].
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isNumber(long)[`isNumber`]
+|Verifies that the actual `JsonValue` is a JSON number equal to the given one.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isNumber(java.math.BigDecimal)[`isNumber`]
+|Verifies that the actual `JsonValue` is a JSON number numerically equal to the given one, so that `1.0` is equal to `1`.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isTrue()[`isTrue`]
+|Verifies that the actual `JsonValue` is the JSON literal `true`.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isFalse()[`isFalse`]
+|Verifies that the actual `JsonValue` is the JSON literal `false`.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isJsonNull()[`isJsonNull`]
+|Verifies that the actual `JsonValue` is the JSON literal `null`.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#hasSize(int)[`hasSize`]
+|Verifies that the actual `JsonValue` is a JSON object or array with the given number of entries or elements.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#containsKeys(java.lang.String...)[`containsKeys`]
+|Verifies that the actual `JsonValue` is a JSON object containing the given keys.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#doesNotHaveValueAt(java.lang.String)[`doesNotHaveValueAt`]
+|Verifies that the actual `JsonValue` has no value at the given JSON Pointer.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isEqualToJson(java.lang.String)[`isEqualToJson`]
+|Verifies that the actual `JsonValue` is equal to the given JSON document, ignoring whitespace and the order of object keys. Numbers are compared as by `JsonNumber.equals`.
 |===
 
 [source,java]
 ----
 include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=values,indent=0]
+----
+
+[source,java]
+----
+include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=more-values,indent=0]
 ----
 
 [[asinstanceof]]

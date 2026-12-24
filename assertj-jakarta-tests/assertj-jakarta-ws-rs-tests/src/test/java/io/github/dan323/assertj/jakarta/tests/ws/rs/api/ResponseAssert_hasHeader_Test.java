@@ -17,6 +17,7 @@ package io.github.dan323.assertj.jakarta.tests.ws.rs.api;
 
 import static io.github.dan323.assertj.jakarta.tests.ws.rs.util.AssertionsUtil.expectAssertionError;
 import static io.github.dan323.assertj.jakarta.ws.rs.api.Assertions.assertThat;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldContainHeader.shouldContainHeader;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveHeader.shouldHaveHeader;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.BDDAssertions.then;
@@ -86,6 +87,44 @@ class ResponseAssert_hasHeader_Test {
     Response actual = Response.ok().type("application/json;charset=UTF-8").header("X-Id", "42").build();
     // WHEN/THEN
     assertThat(actual).hasHeader("x-id", "42");
+  }
+
+  @Test
+  void should_fail_if_actual_is_null_with_String() {
+    // GIVEN
+    Response actual = null;
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).hasHeader("x-id"));
+    // THEN
+    then(assertionError).hasMessage(actualIsNull());
+  }
+
+  @Test
+  void should_fail_with_String_if_expectation_is_not_met() {
+    // GIVEN
+    Response actual = Response.ok().header("X-Id", "42").build();
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).hasHeader("X-Other"));
+    // THEN
+    then(assertionError).hasMessage(shouldContainHeader(actual, "X-Other").create());
+  }
+
+  @Test
+  void should_pass_with_String_if_expectation_is_met() {
+    // GIVEN
+    Response actual = Response.ok().header("X-Id", "42").build();
+    // WHEN/THEN
+    assertThat(actual).hasHeader("x-id");
+  }
+
+  @Test
+  void should_fail_if_name_is_null_with_String() {
+    // GIVEN
+    Response actual = Response.ok().header("X-Id", "42").build();
+    // WHEN
+    var thrown = catchThrowable(() -> assertThat(actual).hasHeader((String) null));
+    // THEN
+    then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The header name should not be null");
   }
 
 }

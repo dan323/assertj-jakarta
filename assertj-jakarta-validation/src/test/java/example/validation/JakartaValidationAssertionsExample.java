@@ -53,6 +53,18 @@ class JakartaValidationAssertionsExample {
   }
 
   @Test
+  void moreViolations() {
+    // tag::more-violations[]
+    Set<ConstraintViolation<User>> violations = validator.validate(new User("Ada", "not an email"));
+
+    assertThat(violations).hasViolation("email")
+                          .doesNotHaveViolation("email", NotBlank.class)
+                          .hasViolationWithMessage("email", "must be a well-formed email address")
+                          .hasViolationsExactlyAt("email");
+    // end::more-violations[]
+  }
+
+  @Test
   void factory() {
     // tag::factory[]
     Object actual = validator.validate(new User("", "ada@example.org"));

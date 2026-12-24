@@ -15,11 +15,27 @@ In addition to `Iterable` {assertj-core-javadoc}/org.assertj.core/org/assertj/co
 
 |{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasNoViolationsAt(java.lang.String)[`hasNoViolationsAt`]
 |Verifies that there is no violation at the given property path.
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasViolation(java.lang.String)[`hasViolation`]
+|Verifies that the constraint violations contain a violation at the given property path, whatever the constraint.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#doesNotHaveViolation(java.lang.String,java.lang.Class)[`doesNotHaveViolation`]
+|Verifies that the constraint violations do not contain a violation of the given constraint at the given property path.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasViolationWithMessage(java.lang.String,java.lang.String)[`hasViolationWithMessage`]
+|Verifies that the constraint violations contain a violation with the given interpolated message at the given property path.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasViolationsExactlyAt(java.lang.String...)[`hasViolationsExactlyAt`]
+|Verifies that the constraint violations are at exactly the given property paths, in any order and however many there are at each path.
 |===
 
 [source,java]
 ----
 include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=violations,indent=0]
+----
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=more-violations,indent=0]
 ----
 
 [[asinstanceof]]
