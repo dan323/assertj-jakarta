@@ -78,4 +78,14 @@ class JsonValueAssert_at_Test {
     assertThat(actual).at("/name");
   }
 
+  @Test
+  void should_fail_if_an_intermediate_node_is_missing() {
+    // GIVEN
+    JsonValue actual = Json.createObjectBuilder().build();
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).at("/a/b"));
+    // THEN
+    then(assertionError).hasMessage(shouldHaveValueAt(actual, "/a/b").create());
+  }
+
 }

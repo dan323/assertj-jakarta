@@ -33,7 +33,7 @@ import jakarta.validation.constraints.NotBlank;
 
 class ConstraintViolationsAssert_hasViolationWithMessage_Test {
 
-  record User(@NotBlank String name, @Email String email) {
+  record User(@NotBlank String name, @Email(message = "not a valid email") String email) {
   }
 
   @Test
@@ -42,7 +42,7 @@ class ConstraintViolationsAssert_hasViolationWithMessage_Test {
     Set<ConstraintViolation<User>> violations = null;
     // WHEN
     var assertionError = expectAssertionError(() -> assertThat(violations).hasViolationWithMessage("email",
-                                                                                                   "must be a well-formed email address"));
+                                                                                                   "not a valid email"));
     // THEN
     then(assertionError).hasMessage(actualIsNull());
   }
@@ -62,7 +62,7 @@ class ConstraintViolationsAssert_hasViolationWithMessage_Test {
     // GIVEN
     var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
     // WHEN/THEN
-    assertThat(violations).hasViolationWithMessage("email", "must be a well-formed email address");
+    assertThat(violations).hasViolationWithMessage("email", "not a valid email");
   }
 
   @Test

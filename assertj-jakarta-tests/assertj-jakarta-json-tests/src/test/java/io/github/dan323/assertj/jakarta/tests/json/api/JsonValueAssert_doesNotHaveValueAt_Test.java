@@ -67,4 +67,12 @@ class JsonValueAssert_doesNotHaveValueAt_Test {
     then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The JSON Pointer should not be null");
   }
 
+  @Test
+  void should_pass_if_an_intermediate_node_is_missing() {
+    // GIVEN
+    JsonValue actual = Json.createObjectBuilder().build();
+    // WHEN/THEN
+    assertThat(actual).doesNotHaveValueAt("/a/b");
+  }
+
 }

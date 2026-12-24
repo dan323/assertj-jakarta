@@ -38,6 +38,9 @@ include::example$java/example/validation/JakartaValidationAssertionsExample.java
 include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=more-violations,indent=0]
 ----
 
+NOTE: `hasViolationWithMessage` compares the interpolated message.
+Unless the constraint declares a literal `message`, it depends on the default locale.
+
 [[asinstanceof]]
 == Type-specific assertions with asInstanceOf
 

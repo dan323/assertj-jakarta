@@ -36,7 +36,7 @@ import jakarta.validation.constraints.NotBlank;
 // not run by the build (class name does not match *Test)
 class JakartaValidationAssertionsExample {
 
-  record User(@NotBlank String name, @Email String email) {
+  record User(@NotBlank String name, @Email(message = "not a valid email") String email) {
   }
 
   private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
@@ -59,7 +59,7 @@ class JakartaValidationAssertionsExample {
 
     assertThat(violations).hasViolation("email")
                           .doesNotHaveViolation("email", NotBlank.class)
-                          .hasViolationWithMessage("email", "must be a well-formed email address")
+                          .hasViolationWithMessage("email", "not a valid email")
                           .hasViolationsExactlyAt("email");
     // end::more-violations[]
   }

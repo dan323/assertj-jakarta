@@ -25,6 +25,7 @@ import static org.assertj.core.util.FailureMessages.actualIsNull;
 import org.junit.jupiter.api.Test;
 
 import jakarta.json.Json;
+import jakarta.json.JsonException;
 import jakarta.json.JsonValue;
 
 class JsonValueAssert_isEqualToJson_Test {
@@ -65,6 +66,34 @@ class JsonValueAssert_isEqualToJson_Test {
     var thrown = catchThrowable(() -> assertThat(actual).isEqualToJson((String) null));
     // THEN
     then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The expected JSON should not be null");
+  }
+
+  @Test
+  void should_fail_if_expected_has_a_second_value() {
+    // GIVEN
+    JsonValue actual = Json.createObjectBuilder().build();
+    // WHEN
+    var thrown = catchThrowable(() -> assertThat(actual).isEqualToJson("{} {}"));
+    // THEN
+    then(thrown).isInstanceOf(JsonException.class);
+  }
+
+  @Test
+  void should_fail_if_expected_has_trailing_content() {
+    // GIVEN
+    JsonValue actual = Json.createObjectBuilder().build();
+    // WHEN
+    var thrown = catchThrowable(() -> assertThat(actual).isEqualToJson("{} garbage"));
+    // THEN
+    then(thrown).isInstanceOf(JsonException.class);
+  }
+
+  @Test
+  void should_pass_if_expected_is_followed_by_whitespace() {
+    // GIVEN
+    JsonValue actual = Json.createObjectBuilder().build();
+    // WHEN/THEN
+    assertThat(actual).isEqualToJson("{} \n");
   }
 
 }
