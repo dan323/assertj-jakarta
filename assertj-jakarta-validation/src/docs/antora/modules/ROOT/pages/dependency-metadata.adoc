@@ -1,0 +1,7 @@
+= Dependency Metadata
+
+No release has been published yet.
+
+* *Group ID:* `io.github.dan323`
+* *Artifact ID:* `assertj-jakarta-validation`
+* *Version:* `{assertj-jakarta-version}`

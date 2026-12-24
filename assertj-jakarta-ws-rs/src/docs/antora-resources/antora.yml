@@ -1,0 +1,11 @@
+version: ${antora-component.version}
+prerelease: ${antora-component.prerelease}
+asciidoc:
+  attributes:
+    idprefix: ''
+    idseparator: '-'
+    tabsize: '3'
+    source-indent: '0'
+    assertj-jakarta-version: '${project.version}'
+    assertj-core-javadoc: 'https://javadoc.io/doc/org.assertj/assertj-core/${assertj.version}'
+    assertj-jakarta-ws-rs-javadoc: 'xref:attachment$api'

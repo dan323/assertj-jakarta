@@ -1,0 +1,45 @@
+= Quick start
+
+This guide is for the AssertJ Jakarta Validation module.
+It is a community project, not part of the AssertJ organization.
+
+[[java-versions]]
+== Supported Java versions
+
+AssertJ Jakarta Validation requires Java 17 or higher.
+
+[[get-assertj-jakarta-validation]]
+== Get AssertJ Jakarta Validation
+
+No release has been published yet, so build the artifact locally with `./mvnw install`.
+Its coordinates are listed in the xref:dependency-metadata.adoc[dependency metadata].
+
+The module does not bring the Jakarta Validation API, so add `jakarta.validation:jakarta.validation-api` and an implementation yourself.
+
+=== Maven
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+  <groupId>io.github.dan323</groupId>
+  <artifactId>assertj-jakarta-validation</artifactId>
+  <version>{assertj-jakarta-version}</version>
+  <scope>test</scope>
+</dependency>
+----
+
+=== Gradle
+
+[source,groovy,subs=attributes+]
+----
+testImplementation("io.github.dan323:assertj-jakarta-validation:{assertj-jakarta-version}")
+----
+
+== Use Assertions class entry point
+
+The `io.github.dan323.assertj.jakarta.validation.api.Assertions` class is the only class you need to start using AssertJ Jakarta Validation.
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=imports,indent=0]
+----

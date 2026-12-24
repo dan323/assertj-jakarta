@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.flattened-pom.xml
+.bnd/
+node_modules/
+/assertj-jakarta-*/package.json
+/assertj-jakarta-*/package-lock.json

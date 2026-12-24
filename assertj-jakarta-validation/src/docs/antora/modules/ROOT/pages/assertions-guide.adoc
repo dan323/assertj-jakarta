@@ -1,0 +1,39 @@
+= Assertions Guide
+
+This section describes the assertions provided by AssertJ Jakarta Validation.
+
+== Constraint violations
+
+In addition to `Iterable` {assertj-core-javadoc}/org.assertj.core/org/assertj/core/api/AbstractIterableAssert.html#method-summary[assertions], the following are also available.
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasViolation(java.lang.String,java.lang.Class)[`hasViolation`]
+|Verifies that the given constraint is violated at the given property path.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#hasNoViolationsAt(java.lang.String)[`hasNoViolationsAt`]
+|Verifies that there is no violation at the given property path.
+|===
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=violations,indent=0]
+----
+
+[[asinstanceof]]
+== Type-specific assertions with asInstanceOf
+
+When the object under test is declared with a less specific type, pass a factory from `InstanceOfAssertFactories` to `asInstanceOf`.
+Such a value is only accepted by the `assertThat` of `org.assertj.core.api.Assertions`, so import it too.
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=factory,indent=0]
+----
+
+[[javadoc]]
+== Javadoc
+
+The Javadoc for AssertJ Jakarta Validation API is {assertj-jakarta-validation-javadoc}/index.html[here].

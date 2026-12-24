@@ -1,0 +1,50 @@
+# AssertJ Jakarta
+
+[AssertJ](https://assertj.github.io/doc/) assertions for Jakarta EE APIs.
+This is a community project, not part of the AssertJ organization.
+
+| Module                       | Entry point (`io.github.dan323.assertj.jakarta.*`) | Assertions                                      |
+|------------------------------|----------------------------------------------------|-------------------------------------------------|
+| `assertj-jakarta-validation` | `validation.api.Assertions`                        | `hasViolation`, `hasNoViolationsAt`             |
+| `assertj-jakarta-json`       | `json.api.Assertions`                              | `hasValueType`, `isString`, `at` (JSON Pointer) |
+| `assertj-jakarta-ws-rs`      | `ws.rs.api.Assertions`                             | `hasStatus`, `hasMediaType`, `hasHeader`        |
+
+Each module also has an `InstanceOfAssertFactories` interface for `asInstanceOf`.
+The Jakarta APIs have `provided` scope: bring your own version and implementation.
+
+```java
+assertThat(violations).hasViolation("email", Email.class);
+assertThat(json).at("/address/city").isString("Paris");
+assertThat(response).hasStatus(Response.Status.OK);
+```
+
+## Contributing to AssertJ
+
+The goal is to propose these modules to the AssertJ project. They follow its formatter, import order, license header and error message conventions.
+On acceptance, the `io.github.dan323` group id and packages would move to `org.assertj`.
+
+## Layout
+
+The layout follows AssertJ Guava: assertions in `api`, error messages in `error`, a `module-info.java` and OSGi manifest per module.
+Tests live in `assertj-jakarta-tests`, one `<AssertClass>_<assertion>_Test` class per assertion.
+See AssertJ's [contributing guide](https://github.com/assertj/assertj/blob/main/CONTRIBUTING.md) for the conventions on Javadoc and tests.
+
+## User guides
+
+Each module keeps an [Antora](https://antora.org) guide in `src/docs/antora`, with its code examples in `src/test/java/example`.
+The examples are compiled with the module's tests, so an API change that breaks them fails the build.
+To preview a guide (the repository needs at least one commit):
+
+```shell
+./mvnw -pl assertj-jakarta-json antora
+```
+
+Then open `assertj-jakarta-json/target/site/index.html`.
+
+## Build
+
+Requires JDK 25 or newer; the artifacts target Java 17.
+
+```shell
+./mvnw clean verify
+```

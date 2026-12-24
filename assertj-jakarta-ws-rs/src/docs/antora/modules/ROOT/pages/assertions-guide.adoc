@@ -1,0 +1,43 @@
+= Assertions Guide
+
+This section describes the assertions provided by AssertJ Jakarta RESTful Web Services.
+
+== Response
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasStatus(int)[`hasStatus`]
+|Verifies that the actual `Response` has the given status code.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasStatus(jakarta.ws.rs.core.Response.Status)[`hasStatus`]
+|Verifies that the actual `Response` has the given status.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasMediaType(jakarta.ws.rs.core.MediaType)[`hasMediaType`]
+|Verifies that the actual `Response` has the given media type, ignoring parameters such as `charset`.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasHeader(java.lang.String,java.lang.String)[`hasHeader`]
+|Verifies that the actual `Response` has a header with the given value among its values.
+|===
+
+[source,java]
+----
+include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=response,indent=0]
+----
+
+[[asinstanceof]]
+== Type-specific assertions with asInstanceOf
+
+When the object under test is declared with a less specific type, pass a factory from `InstanceOfAssertFactories` to `asInstanceOf`.
+Such a value is only accepted by the `assertThat` of `org.assertj.core.api.Assertions`, so import it too.
+
+[source,java]
+----
+include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=factory,indent=0]
+----
+
+[[javadoc]]
+== Javadoc
+
+The Javadoc for AssertJ Jakarta RESTful Web Services API is {assertj-jakarta-ws-rs-javadoc}/index.html[here].

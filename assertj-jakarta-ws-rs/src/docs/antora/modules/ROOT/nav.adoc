@@ -1,0 +1,4 @@
+* xref:index.adoc[]
+* xref:assertions-guide.adoc[]
+* xref:dependency-metadata.adoc[]
+* {assertj-jakarta-ws-rs-javadoc}/index.html[Javadoc]

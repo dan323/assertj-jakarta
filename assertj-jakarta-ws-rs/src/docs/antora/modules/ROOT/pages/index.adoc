@@ -1,0 +1,45 @@
+= Quick start
+
+This guide is for the AssertJ Jakarta RESTful Web Services module.
+It is a community project, not part of the AssertJ organization.
+
+[[java-versions]]
+== Supported Java versions
+
+AssertJ Jakarta RESTful Web Services requires Java 17 or higher.
+
+[[get-assertj-jakarta-ws-rs]]
+== Get AssertJ Jakarta RESTful Web Services
+
+No release has been published yet, so build the artifact locally with `./mvnw install`.
+Its coordinates are listed in the xref:dependency-metadata.adoc[dependency metadata].
+
+The module does not bring the Jakarta RESTful Web Services API, so add `jakarta.ws.rs:jakarta.ws.rs-api` and an implementation yourself.
+
+=== Maven
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+  <groupId>io.github.dan323</groupId>
+  <artifactId>assertj-jakarta-ws-rs</artifactId>
+  <version>{assertj-jakarta-version}</version>
+  <scope>test</scope>
+</dependency>
+----
+
+=== Gradle
+
+[source,groovy,subs=attributes+]
+----
+testImplementation("io.github.dan323:assertj-jakarta-ws-rs:{assertj-jakarta-version}")
+----
+
+== Use Assertions class entry point
+
+The `io.github.dan323.assertj.jakarta.ws.rs.api.Assertions` class is the only class you need to start using AssertJ Jakarta RESTful Web Services.
+
+[source,java]
+----
+include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=imports,indent=0]
+----

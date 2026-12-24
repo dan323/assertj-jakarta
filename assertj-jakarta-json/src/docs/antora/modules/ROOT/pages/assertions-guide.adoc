@@ -1,0 +1,40 @@
+= Assertions Guide
+
+This section describes the assertions provided by AssertJ Jakarta JSON Processing.
+
+== JsonValue
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#hasValueType(jakarta.json.JsonValue.ValueType)[`hasValueType`]
+|Verifies that the actual `JsonValue` has the given type.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isString(java.lang.String)[`isString`]
+|Verifies that the actual `JsonValue` is a JSON string with the given content.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#at(java.lang.String)[`at`]
+|Navigates to the value referenced by a https://www.rfc-editor.org/rfc/rfc6901[JSON Pointer].
+|===
+
+[source,java]
+----
+include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=values,indent=0]
+----
+
+[[asinstanceof]]
+== Type-specific assertions with asInstanceOf
+
+When the object under test is declared with a less specific type, pass a factory from `InstanceOfAssertFactories` to `asInstanceOf`.
+Such a value is only accepted by the `assertThat` of `org.assertj.core.api.Assertions`, so import it too.
+
+[source,java]
+----
+include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=factory,indent=0]
+----
+
+[[javadoc]]
+== Javadoc
+
+The Javadoc for AssertJ Jakarta JSON Processing API is {assertj-jakarta-json-javadoc}/index.html[here].

@@ -1,0 +1,45 @@
+= Quick start
+
+This guide is for the AssertJ Jakarta JSON Processing module.
+It is a community project, not part of the AssertJ organization.
+
+[[java-versions]]
+== Supported Java versions
+
+AssertJ Jakarta JSON Processing requires Java 17 or higher.
+
+[[get-assertj-jakarta-json]]
+== Get AssertJ Jakarta JSON Processing
+
+No release has been published yet, so build the artifact locally with `./mvnw install`.
+Its coordinates are listed in the xref:dependency-metadata.adoc[dependency metadata].
+
+The module does not bring the Jakarta JSON Processing API, so add `jakarta.json:jakarta.json-api` and an implementation yourself.
+
+=== Maven
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+  <groupId>io.github.dan323</groupId>
+  <artifactId>assertj-jakarta-json</artifactId>
+  <version>{assertj-jakarta-version}</version>
+  <scope>test</scope>
+</dependency>
+----
+
+=== Gradle
+
+[source,groovy,subs=attributes+]
+----
+testImplementation("io.github.dan323:assertj-jakarta-json:{assertj-jakarta-version}")
+----
+
+== Use Assertions class entry point
+
+The `io.github.dan323.assertj.jakarta.json.api.Assertions` class is the only class you need to start using AssertJ Jakarta JSON Processing.
+
+[source,java]
+----
+include::example$java/example/json/JakartaJsonAssertionsExample.java[tags=imports,indent=0]
+----

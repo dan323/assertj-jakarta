@@ -1,0 +1,20 @@
+name: assertj-jakarta-ws-rs
+title: AssertJ Jakarta RESTful Web Services
+version: true
+nav:
+  - modules/ROOT/nav.adoc
+ext:
+  collector:
+    - run:
+        - command: ./mvnw -q -pl assertj-jakarta-ws-rs io.spring.maven.antora:antora-component-version-maven-plugin:antora-component-version resources:copy-resources@antora-resources
+          local: true
+        # The compile phase is required due to https://github.com/apache/maven-javadoc-plugin/issues/1118
+        - command: ./mvnw -q -pl assertj-jakarta-ws-rs -am compile javadoc:javadoc
+          local: true
+      scan:
+        - dir: assertj-jakarta-ws-rs/target/antora
+        - dir: assertj-jakarta-ws-rs/target/reports/apidocs
+          clean: true
+          into: modules/ROOT/attachments/api
+        - dir: assertj-jakarta-ws-rs/src/test/java/example
+          into: modules/ROOT/examples/java/example
