@@ -68,6 +68,25 @@ class JakartaJsonAssertionsExample {
   }
 
   @Test
+  void objectsAndArrays() {
+    // tag::structures[]
+    JsonObject user = Json.createObjectBuilder()
+                          .add("name", "Ada")
+                          .add("languages", Json.createArrayBuilder().add("Java").add("Ada"))
+                          .build();
+
+    // all the Map assertions are available on a JSON object
+    assertThat(user).containsOnlyKeys("name", "languages");
+
+    // all the List assertions are available on a JSON array
+    assertThat(user).at("/languages")
+                    .asJsonArray()
+                    .hasSize(2)
+                    .first().isString("Java");
+    // end::structures[]
+  }
+
+  @Test
   void factory() {
     // tag::factory[]
     Object actual = Json.createValue("Ada");

@@ -36,16 +36,16 @@ public class Assertions implements InstanceOfAssertFactories {
   ///
   /// @param actual the actual value
   /// @return the created assertion
-  public static JsonValueAssert assertThat(final JsonObject actual) {
-    return new JsonValueAssert(actual);
+  public static JsonObjectAssert assertThat(final JsonObject actual) {
+    return new JsonObjectAssert(actual);
   }
 
   /// Creates an assertion for the given [JsonArray].
   ///
   /// @param actual the actual value
   /// @return the created assertion
-  public static JsonValueAssert assertThat(final JsonArray actual) {
-    return new JsonValueAssert(actual);
+  public static JsonArrayAssert assertThat(final JsonArray actual) {
+    return new JsonArrayAssert(actual);
   }
 
   /// protected to avoid direct instantiation but allowing subclassing.
