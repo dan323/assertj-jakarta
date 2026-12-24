@@ -5,9 +5,9 @@ This is a community project, not part of the AssertJ organization.
 
 | Module                       | Entry point (`io.github.dan323.assertj.jakarta.*`) | Assertions                                      |
 |------------------------------|----------------------------------------------------|-------------------------------------------------|
-| `assertj-jakarta-validation` | `validation.api.Assertions`                        | `hasViolation`, `hasNoViolationsAt`             |
-| `assertj-jakarta-json`       | `json.api.Assertions`                              | `hasValueType`, `isString`, `at` (JSON Pointer) |
-| `assertj-jakarta-ws-rs`      | `ws.rs.api.Assertions`                             | `hasStatus`, `hasMediaType`, `hasHeader`        |
+| `assertj-jakarta-validation` | `validation.api.Assertions` | `hasViolation`, `hasNoViolationsAt`, `doesNotHaveViolation`, `hasViolationWithMessage`, `hasViolationsExactlyAt` |
+| `assertj-jakarta-json` | `json.api.Assertions` | `hasValueType`, `isString`, `at`, `isNumber`, `isTrue`, `isFalse`, `isJsonNull`, `hasSize`, `containsKeys`, `doesNotHaveValueAt`, `isEqualToJson` |
+| `assertj-jakarta-ws-rs` | `ws.rs.api.Assertions` | `hasStatus`, `hasMediaType`, `hasHeader`, `isSuccessful`, `isRedirection`, `isClientError`, `isServerError`, `doesNotHaveHeader`, `hasLocation`, `hasCookie`, `hasNoEntity`, `hasLink` |
 
 Each module also has an `InstanceOfAssertFactories` interface for `asInstanceOf`.
 The Jakarta APIs have `provided` scope: bring your own version and implementation.

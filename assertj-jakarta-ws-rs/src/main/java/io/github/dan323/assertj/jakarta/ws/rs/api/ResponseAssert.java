@@ -15,16 +15,25 @@
  */
 package io.github.dan323.assertj.jakarta.ws.rs.api;
 
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldContainHeader.shouldContainHeader;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveCookie.shouldHaveCookie;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveHeader.shouldHaveHeader;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveLink.shouldHaveLink;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveLocation.shouldHaveLocation;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveMediaType.shouldHaveMediaType;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveNoEntity.shouldHaveNoEntity;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveStatus.shouldHaveStatus;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveStatusFamily.shouldHaveStatusFamily;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldNotHaveHeader.shouldNotHaveHeader;
 import static java.util.Objects.requireNonNull;
 
+import java.net.URI;
 import java.util.List;
 
 import org.assertj.core.api.AbstractAssert;
 
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
 
 /// Assertions for [Response].
@@ -148,6 +157,147 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
     List<String> values = actual.getStringHeaders().get(name);
     if (values == null || !values.contains(value)) {
       throw assertionError(shouldHaveHeader(actual, name, value, values));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] has a status which is successful (2xx).
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the status is not successful (2xx).
+  public ResponseAssert isSuccessful() {
+    return hasStatusFamily(Response.Status.Family.SUCCESSFUL);
+  }
+
+  /// Verifies that the actual [Response] has a status which is a redirection (3xx).
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the status is not a redirection (3xx).
+  public ResponseAssert isRedirection() {
+    return hasStatusFamily(Response.Status.Family.REDIRECTION);
+  }
+
+  /// Verifies that the actual [Response] has a status which is a client error (4xx).
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the status is not a client error (4xx).
+  public ResponseAssert isClientError() {
+    return hasStatusFamily(Response.Status.Family.CLIENT_ERROR);
+  }
+
+  /// Verifies that the actual [Response] has a status which is a server error (5xx).
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the status is not a server error (5xx).
+  public ResponseAssert isServerError() {
+    return hasStatusFamily(Response.Status.Family.SERVER_ERROR);
+  }
+
+  /// Verifies that the actual [Response] has the given header, whatever its value.
+  ///
+  /// @param name the name.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `name` is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the header is absent.
+  public ResponseAssert hasHeader(String name) {
+    requireNonNull(name, "The header name should not be null");
+    isNotNull();
+    if (!actual.getStringHeaders().containsKey(name)) {
+      throw assertionError(shouldContainHeader(actual, name));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] does not have the given header.
+  ///
+  /// @param name the name.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `name` is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the header is present.
+  public ResponseAssert doesNotHaveHeader(String name) {
+    requireNonNull(name, "The header name should not be null");
+    isNotNull();
+    if (actual.getStringHeaders().containsKey(name)) {
+      throw assertionError(shouldNotHaveHeader(actual, name));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] has the given `Location`.
+  ///
+  /// @param location the location.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `location` is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the location is absent or different.
+  public ResponseAssert hasLocation(URI location) {
+    requireNonNull(location, "The expected location should not be null");
+    isNotNull();
+    if (!location.equals(actual.getLocation())) {
+      throw assertionError(shouldHaveLocation(actual, location));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] sets a cookie with the given name and value.
+  ///
+  /// @param name the name.
+  /// @param value the value.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `name` is `null`.
+  /// @throws NullPointerException if `value` is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the cookie is absent or has another value.
+  public ResponseAssert hasCookie(String name, String value) {
+    requireNonNull(name, "The cookie name should not be null");
+    requireNonNull(value, "The cookie value should not be null");
+    isNotNull();
+    NewCookie cookie = actual.getCookies().get(name);
+    if (cookie == null || !value.equals(cookie.getValue())) {
+      throw assertionError(shouldHaveCookie(actual, name, value));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] has no entity.
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the response has an entity.
+  public ResponseAssert hasNoEntity() {
+    isNotNull();
+    if (actual.hasEntity()) {
+      throw assertionError(shouldHaveNoEntity(actual));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] has a link with the given relation.
+  ///
+  /// @param relation the relation.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `relation` is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if there is no such link.
+  public ResponseAssert hasLink(String relation) {
+    requireNonNull(relation, "The link relation should not be null");
+    isNotNull();
+    if (!actual.hasLink(relation)) {
+      throw assertionError(shouldHaveLink(actual, relation));
+    }
+    return myself;
+  }
+
+  private ResponseAssert hasStatusFamily(Response.Status.Family family) {
+    isNotNull();
+    if (Response.Status.Family.familyOf(actual.getStatus()) != family) {
+      throw assertionError(shouldHaveStatusFamily(actual, family));
     }
     return myself;
   }

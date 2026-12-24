@@ -36,7 +36,7 @@ import jakarta.validation.constraints.NotBlank;
 // not run by the build (class name does not match *Test)
 class JakartaValidationAssertionsExample {
 
-  record User(@NotBlank String name, @Email String email) {
+  record User(@NotBlank String name, @Email(message = "not a valid email") String email) {
   }
 
   private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
@@ -50,6 +50,18 @@ class JakartaValidationAssertionsExample {
                           .hasNoViolationsAt("name")
                           .hasSize(1); // Iterable assertions are available too
     // end::violations[]
+  }
+
+  @Test
+  void moreViolations() {
+    // tag::more-violations[]
+    Set<ConstraintViolation<User>> violations = validator.validate(new User("Ada", "not an email"));
+
+    assertThat(violations).hasViolation("email")
+                          .doesNotHaveViolation("email", NotBlank.class)
+                          .hasViolationWithMessage("email", "not a valid email")
+                          .hasViolationsExactlyAt("email");
+    // end::more-violations[]
   }
 
   @Test

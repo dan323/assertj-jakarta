@@ -23,9 +23,12 @@ import static io.github.dan323.assertj.jakarta.ws.rs.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.ws.rs.api.InstanceOfAssertFactories.RESPONSE;
 // end::imports[]
 
+import java.net.URI;
+
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
 
 // not run by the build (class name does not match *Test)
@@ -43,6 +46,29 @@ class JakartaWsRsAssertionsExample {
                         .hasMediaType(MediaType.APPLICATION_JSON_TYPE)
                         .hasHeader("X-Id", "42");
     // end::response[]
+  }
+
+  @Test
+  void moreResponse() {
+    // tag::more-response[]
+    Response created = Response.created(URI.create("https://example.org/users/1"))
+                               .cookie(new NewCookie.Builder("session").value("abc").build())
+                               .link("https://example.org/users/2", "next")
+                               .header("X-Id", "42")
+                               .build();
+
+    assertThat(created).isSuccessful()
+                       .hasHeader("X-Id")
+                       .doesNotHaveHeader("X-Other")
+                       .hasLocation(URI.create("https://example.org/users/1"))
+                       .hasCookie("session", "abc")
+                       .hasLink("next")
+                       .hasNoEntity();
+
+    assertThat(Response.status(302).build()).isRedirection();
+    assertThat(Response.status(404).build()).isClientError();
+    assertThat(Response.serverError().build()).isServerError();
+    // end::more-response[]
   }
 
   @Test

@@ -19,11 +19,45 @@ This section describes the assertions provided by AssertJ Jakarta RESTful Web Se
 
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasHeader(java.lang.String,java.lang.String)[`hasHeader`]
 |Verifies that the actual `Response` has a header with the given value among its values.
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#isSuccessful()[`isSuccessful`]
+|Verifies that the actual `Response` has a status which is successful (2xx).
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#isRedirection()[`isRedirection`]
+|Verifies that the actual `Response` has a status which is a redirection (3xx).
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#isClientError()[`isClientError`]
+|Verifies that the actual `Response` has a status which is a client error (4xx).
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#isServerError()[`isServerError`]
+|Verifies that the actual `Response` has a status which is a server error (5xx).
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasHeader(java.lang.String)[`hasHeader`]
+|Verifies that the actual `Response` has the given header, whatever its value.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#doesNotHaveHeader(java.lang.String)[`doesNotHaveHeader`]
+|Verifies that the actual `Response` does not have the given header.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasLocation(java.net.URI)[`hasLocation`]
+|Verifies that the actual `Response` has the given `Location`.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasCookie(java.lang.String,java.lang.String)[`hasCookie`]
+|Verifies that the actual `Response` sets a cookie with the given name and value.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasNoEntity()[`hasNoEntity`]
+|Verifies that the actual `Response` has no entity.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasLink(java.lang.String)[`hasLink`]
+|Verifies that the actual `Response` has a link with the given relation.
 |===
 
 [source,java]
 ----
 include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=response,indent=0]
+----
+
+[source,java]
+----
+include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=more-response,indent=0]
 ----
 
 [[asinstanceof]]

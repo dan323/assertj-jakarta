@@ -18,6 +18,7 @@ package io.github.dan323.assertj.jakarta.tests.validation.api;
 import static io.github.dan323.assertj.jakarta.tests.validation.util.AssertionsUtil.expectAssertionError;
 import static io.github.dan323.assertj.jakarta.validation.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolation.shouldHaveViolation;
+import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolationAt.shouldHaveViolationAt;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
@@ -92,6 +93,44 @@ class ConstraintViolationsAssert_hasViolation_Test {
     var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
     // WHEN/THEN
     assertThat(violations).hasViolation("email", Email.class);
+  }
+
+  @Test
+  void should_fail_if_actual_is_null_with_String() {
+    // GIVEN
+    Set<ConstraintViolation<User>> violations = null;
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(violations).hasViolation("email"));
+    // THEN
+    then(assertionError).hasMessage(actualIsNull());
+  }
+
+  @Test
+  void should_fail_with_String_if_expectation_is_not_met() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(violations).hasViolation("name"));
+    // THEN
+    then(assertionError).hasMessage(shouldHaveViolationAt(violations, "name").create());
+  }
+
+  @Test
+  void should_pass_with_String_if_expectation_is_met() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("email");
+  }
+
+  @Test
+  void should_fail_if_path_is_null_with_String() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
+    // WHEN
+    var thrown = catchThrowable(() -> assertThat(violations).hasViolation((String) null));
+    // THEN
+    then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The path to look for should not be null");
   }
 
 }

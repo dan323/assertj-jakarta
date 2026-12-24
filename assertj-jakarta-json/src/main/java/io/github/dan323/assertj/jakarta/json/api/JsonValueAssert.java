@@ -15,19 +15,37 @@
  */
 package io.github.dan323.assertj.jakarta.json.api;
 
+import static io.github.dan323.assertj.jakarta.json.error.ShouldBeEqualToJson.shouldBeEqualToJson;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonNumber.shouldBeJsonNumber;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonObject.shouldBeJsonObject;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonString.shouldBeJsonString;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonStructure.shouldBeJsonStructure;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldContainJsonKeys.shouldContainJsonKeys;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveJsonSize.shouldHaveJsonSize;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveJsonType.shouldHaveJsonType;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveValueAt.shouldHaveValueAt;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveValueType.shouldHaveValueType;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldNotHaveValueAt.shouldNotHaveValueAt;
 import static java.util.Objects.requireNonNull;
+
+import java.io.StringReader;
+import java.math.BigDecimal;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 import org.assertj.core.api.AbstractAssert;
 
 import jakarta.json.Json;
+import jakarta.json.JsonArray;
+import jakarta.json.JsonException;
+import jakarta.json.JsonNumber;
+import jakarta.json.JsonObject;
 import jakarta.json.JsonPointer;
 import jakarta.json.JsonString;
 import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
+import jakarta.json.stream.JsonParser;
 
 /// Assertions for [JsonValue].
 ///
@@ -126,10 +144,171 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
       throw assertionError(shouldBeJsonStructure(actual));
     }
     JsonPointer jsonPointer = Json.createPointer(pointer);
-    if (!jsonPointer.containsValue(structure)) {
+    if (!resolves(jsonPointer, structure)) {
       throw assertionError(shouldHaveValueAt(actual, pointer));
     }
     return new JsonValueAssert(jsonPointer.getValue(structure));
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON number equal to the given one.
+  ///
+  /// @param expected the expected JSON document.
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if is not a JSON number equal to the given one.
+  public JsonValueAssert isNumber(long expected) {
+    return isNumber(BigDecimal.valueOf(expected));
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON number numerically equal to the given one, so that `1.0` is equal to `1`.
+  ///
+  /// @param expected the expected JSON document.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `expected` is `null`.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if is not a JSON number equal to the given one.
+  public JsonValueAssert isNumber(BigDecimal expected) {
+    requireNonNull(expected, "The expected number should not be null");
+    isNotNull();
+    if (!(actual instanceof JsonNumber number && number.bigDecimalValue().compareTo(expected) == 0)) {
+      throw assertionError(shouldBeJsonNumber(actual, expected));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is the JSON literal `true`.
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if is not the JSON literal `true`.
+  public JsonValueAssert isTrue() {
+    isNotNull();
+    if (!JsonValue.TRUE.equals(actual)) {
+      throw assertionError(shouldHaveJsonType(actual, JsonValue.TRUE));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is the JSON literal `false`.
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if is not the JSON literal `false`.
+  public JsonValueAssert isFalse() {
+    isNotNull();
+    if (!JsonValue.FALSE.equals(actual)) {
+      throw assertionError(shouldHaveJsonType(actual, JsonValue.FALSE));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is the JSON literal `null`.
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if is not the JSON literal `null`.
+  public JsonValueAssert isJsonNull() {
+    isNotNull();
+    if (!JsonValue.NULL.equals(actual)) {
+      throw assertionError(shouldHaveJsonType(actual, JsonValue.NULL));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON object or array with the given number of entries or elements.
+  ///
+  /// @param expected the expected JSON document.
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if is not a JSON object or array of the given size.
+  public JsonValueAssert hasSize(int expected) {
+    isNotNull();
+    int size;
+    if (actual instanceof JsonObject object) {
+      size = object.size();
+    } else if (actual instanceof JsonArray array) {
+      size = array.size();
+    } else {
+      throw assertionError(shouldBeJsonStructure(actual));
+    }
+    if (size != expected) {
+      throw assertionError(shouldHaveJsonSize(actual, expected, size));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON object containing the given keys.
+  ///
+  /// @param keys the keys.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `keys` is `null`.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if is not a JSON object containing all the given keys.
+  public JsonValueAssert containsKeys(String... keys) {
+    requireNonNull(keys, "The expected keys should not be null");
+    isNotNull();
+    if (!(actual instanceof JsonObject object)) {
+      throw assertionError(shouldBeJsonObject(actual));
+    }
+    Set<String> missing = new LinkedHashSet<>(List.of(keys));
+    missing.removeAll(object.keySet());
+    if (!missing.isEmpty()) {
+      throw assertionError(shouldContainJsonKeys(actual, missing));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] has no value at the given JSON Pointer.
+  ///
+  /// @param pointer the pointer.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `pointer` is `null`.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if has a value at the given pointer.
+  public JsonValueAssert doesNotHaveValueAt(String pointer) {
+    requireNonNull(pointer, "The JSON Pointer should not be null");
+    isNotNull();
+    if (!(actual instanceof JsonStructure structure)) {
+      throw assertionError(shouldBeJsonStructure(actual));
+    }
+    if (resolves(Json.createPointer(pointer), structure)) {
+      throw assertionError(shouldNotHaveValueAt(actual, pointer));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is equal to the given JSON document, ignoring whitespace and the order of object keys.
+  /// Numbers are compared as by [jakarta.json.JsonNumber#equals(Object)].
+  ///
+  /// @param expected the expected JSON document.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `expected` is `null`.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not equal to the given document.
+  /// @throws JsonException if `expected` is not a single JSON document.
+  public JsonValueAssert isEqualToJson(String expected) {
+    requireNonNull(expected, "The expected JSON should not be null");
+    isNotNull();
+    JsonValue expectedValue;
+    try (JsonParser parser = Json.createParser(new StringReader(expected))) {
+      parser.next();
+      expectedValue = parser.getValue();
+      // throws a JsonParsingException if anything but whitespace follows the value
+      parser.hasNext();
+    }
+    if (!expectedValue.equals(actual)) {
+      throw assertionError(shouldBeEqualToJson(actual, expectedValue));
+    }
+    return myself;
+  }
+
+  private static boolean resolves(JsonPointer pointer, JsonStructure structure) {
+    try {
+      return pointer.containsValue(structure);
+    } catch (JsonException e) {
+      // thrown when an intermediate node of the pointer does not exist
+      return false;
+    }
   }
 
 }

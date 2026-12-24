@@ -16,10 +16,18 @@
 package io.github.dan323.assertj.jakarta.validation.api;
 
 import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolation.shouldHaveViolation;
+import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolationAt.shouldHaveViolationAt;
+import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolationWithMessage.shouldHaveViolationWithMessage;
+import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolationsExactlyAt.shouldHaveViolationsExactlyAt;
+import static io.github.dan323.assertj.jakarta.validation.error.ShouldNotHaveConstraintViolation.shouldNotHaveConstraintViolation;
 import static io.github.dan323.assertj.jakarta.validation.error.ShouldNotHaveViolation.shouldNotHaveViolation;
 import static java.util.Objects.requireNonNull;
 
 import java.lang.annotation.Annotation;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.assertj.core.api.AbstractIterableAssert;
@@ -68,9 +76,7 @@ public class ConstraintViolationsAssert<T> extends
     requireNonNull(constraint, "The constraint to look for should not be null");
     isNotNull();
     boolean found = StreamSupport.stream(actual.spliterator(), false)
-                                 .anyMatch(violation -> isAt(violation, path)
-                                                        && violation.getConstraintDescriptor().getAnnotation()
-                                                                    .annotationType() == constraint);
+                                 .anyMatch(violation -> isAt(violation, path) && isOf(violation, constraint));
     if (!found) {
       throw assertionError(shouldHaveViolation(actual, path, constraint));
     }
@@ -105,6 +111,82 @@ public class ConstraintViolationsAssert<T> extends
     return myself;
   }
 
+  /// Verifies that the constraint violations contain a violation at the given property path, whatever the constraint.
+  ///
+  /// @param path the path.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `path` is `null`.
+  /// @throws AssertionError if the actual constraint violations are `null`.
+  /// @throws AssertionError if there is no violation at the given path.
+  public ConstraintViolationsAssert<T> hasViolation(String path) {
+    requireNonNull(path, "The path to look for should not be null");
+    isNotNull();
+    if (StreamSupport.stream(actual.spliterator(), false).noneMatch(violation -> isAt(violation, path))) {
+      throw assertionError(shouldHaveViolationAt(actual, path));
+    }
+    return myself;
+  }
+
+  /// Verifies that the constraint violations do not contain a violation of the given constraint at the given property path.
+  ///
+  /// @param path the path.
+  /// @param constraint the constraint.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `path` is `null`.
+  /// @throws NullPointerException if `constraint` is `null`.
+  /// @throws AssertionError if the actual constraint violations are `null`.
+  /// @throws AssertionError if the constraint is violated at the given path.
+  public ConstraintViolationsAssert<T> doesNotHaveViolation(String path, Class<? extends Annotation> constraint) {
+    requireNonNull(path, "The path to look for should not be null");
+    requireNonNull(constraint, "The constraint to look for should not be null");
+    isNotNull();
+    if (StreamSupport.stream(actual.spliterator(), false)
+                     .anyMatch(violation -> isAt(violation, path) && isOf(violation, constraint))) {
+      throw assertionError(shouldNotHaveConstraintViolation(actual, path, constraint));
+    }
+    return myself;
+  }
+
+  /// Verifies that the constraint violations contain a violation with the given interpolated message at the given property path.
+  ///
+  /// @param path the path.
+  /// @param message the message.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `path` is `null`.
+  /// @throws NullPointerException if `message` is `null`.
+  /// @throws AssertionError if the actual constraint violations are `null`.
+  /// @throws AssertionError if there is no such violation.
+  public ConstraintViolationsAssert<T> hasViolationWithMessage(String path, String message) {
+    requireNonNull(path, "The path to look for should not be null");
+    requireNonNull(message, "The message to look for should not be null");
+    isNotNull();
+    if (StreamSupport.stream(actual.spliterator(), false)
+                     .noneMatch(violation -> isAt(violation, path) && message.equals(violation.getMessage()))) {
+      throw assertionError(shouldHaveViolationWithMessage(actual, path, message));
+    }
+    return myself;
+  }
+
+  /// Verifies that the constraint violations are at exactly the given property paths, in any order and however many there are at
+  /// each path.
+  ///
+  /// @param paths the paths.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if `paths` is `null`.
+  /// @throws AssertionError if the actual constraint violations are `null`.
+  /// @throws AssertionError if the violated paths differ from the given ones.
+  public ConstraintViolationsAssert<T> hasViolationsExactlyAt(String... paths) {
+    requireNonNull(paths, "The paths to look for should not be null");
+    isNotNull();
+    Set<String> expected = new LinkedHashSet<>(List.of(paths));
+    Set<String> found = StreamSupport.stream(actual.spliterator(), false).map(violation -> violation.getPropertyPath().toString())
+                                     .collect(Collectors.toCollection(LinkedHashSet::new));
+    if (!found.equals(expected)) {
+      throw assertionError(shouldHaveViolationsExactlyAt(actual, expected, found));
+    }
+    return myself;
+  }
+
   @Override
   protected ObjectAssert<ConstraintViolation<T>> toAssert(ConstraintViolation<T> value, String description) {
     return new ObjectAssert<>(value).as(description);
@@ -117,6 +199,10 @@ public class ConstraintViolationsAssert<T> extends
 
   private boolean isAt(ConstraintViolation<T> violation, String path) {
     return violation.getPropertyPath().toString().equals(path);
+  }
+
+  private boolean isOf(ConstraintViolation<T> violation, Class<? extends Annotation> constraint) {
+    return violation.getConstraintDescriptor().getAnnotation().annotationType() == constraint;
   }
 
 }
