@@ -27,11 +27,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Java
+        id: java
+        continue-on-error: true
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
+        with: &java-1
           distribution: 'zulu'
           java-version: '25'
           cache: 'maven'
+      - name: Setup Java again
+        if: steps.java.outcome == 'failure'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: *java-1
+      - name: Download Maven
+        shell: bash
+        # the download sometimes fails, so try up to three times
+        run: ./mvnw -v || { sleep 30; ./mvnw -v; } || { sleep 60; ./mvnw -v; }
       - name: Test
         run: ./mvnw $MAVEN_ARGS verify
       - name: Publish Test Report
@@ -53,11 +63,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Java
+        id: java
+        continue-on-error: true
         uses: oracle-actions/setup-java@fff43251af9936a0e6a4d5d0946e14f1680e9b6b # v1.5.0
-        with:
+        with: &java-2
           website: jdk.java.net
           release: ${{ matrix.java }}
           version: latest
+      - name: Set up Java again
+        if: steps.java.outcome == 'failure'
+        uses: oracle-actions/setup-java@fff43251af9936a0e6a4d5d0946e14f1680e9b6b # v1.5.0
+        with: *java-2
+      - name: Download Maven
+        shell: bash
+        # the download sometimes fails, so try up to three times
+        run: ./mvnw -v || { sleep 30; ./mvnw -v; } || { sleep 60; ./mvnw -v; }
       - name: Test
         run: ./mvnw $MAVEN_ARGS verify
 
@@ -69,11 +89,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Java
+        id: java
+        continue-on-error: true
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'zulu'
-          java-version: '25'
-          cache: 'maven'
+        with: *java-1
+      - name: Set up Java again
+        if: steps.java.outcome == 'failure'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: *java-1
+      - name: Download Maven
+        shell: bash
+        # the download sometimes fails, so try up to three times
+        run: ./mvnw -v || { sleep 30; ./mvnw -v; } || { sleep 60; ./mvnw -v; }
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
