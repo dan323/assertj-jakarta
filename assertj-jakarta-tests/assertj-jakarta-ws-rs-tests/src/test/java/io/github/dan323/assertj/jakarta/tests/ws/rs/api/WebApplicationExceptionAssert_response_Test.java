@@ -21,6 +21,8 @@ import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveStatus.shou
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import org.assertj.core.presentation.HexadecimalRepresentation;
 import org.junit.jupiter.api.Test;
 
@@ -69,6 +71,21 @@ class WebApplicationExceptionAssert_response_Test {
                                                                       .hasStatus(200));
     // THEN
     then(assertionError).hasMessage("100% custom");
+  }
+
+  @Test
+  void should_only_build_a_lazy_overriding_error_message_on_failure() {
+    // GIVEN
+    var actual = new NotFoundException();
+    var calls = new AtomicInteger();
+    var assertion = assertThat(actual).overridingErrorMessage(() -> "lazy " + calls.incrementAndGet());
+    // WHEN
+    assertion.response().hasStatus(404);
+    var callsAfterSuccess = calls.get();
+    var assertionError = expectAssertionError(() -> assertion.response().hasStatus(200));
+    // THEN
+    then(callsAfterSuccess).isZero();
+    then(assertionError).hasMessage("lazy 1");
   }
 
   @Test
