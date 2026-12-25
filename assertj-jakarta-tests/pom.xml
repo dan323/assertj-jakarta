@@ -17,10 +17,176 @@
     <module>assertj-jakarta-validation-tests</module>
     <module>assertj-jakarta-json-tests</module>
     <module>assertj-jakarta-ws-rs-tests</module>
+    <module>assertj-jakarta-osgi-tests</module>
   </modules>
 
   <properties>
     <maven.deploy.skip>true</maven.deploy.skip>
+    <!-- declared so that the coverage data check can be skipped together with the tests -->
+    <skipTests>false</skipTests>
+    <coverage.data.skip>${skipTests}</coverage.data.skip>
   </properties>
+
+  <build>
+    <plugins>
+      <!-- outside the profile: a build on a JDK without coverage must remove them too -->
+      <!-- removes the classes unpacked by a previous build, which would otherwise be tested instead of the current ones -->
+      <!-- with them go the markers, or they would not be unpacked again, and the coverage data of that build -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>remove-unpacked-classes</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <configuration>
+              <excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets>
+                <fileset>
+                  <directory>${project.build.outputDirectory}</directory>
+                </fileset>
+                <fileset>
+                  <directory>${project.build.directory}/dependency-maven-plugin-markers</directory>
+                </fileset>
+                <fileset>
+                  <directory>${project.build.directory}</directory>
+                  <includes>
+                    <include>jacoco.exec</include>
+                  </includes>
+                </fileset>
+              </filesets>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <!-- like skipTests, this leaves no coverage data to check -->
+      <id>no-tests</id>
+      <activation>
+        <property>
+          <name>maven.test.skip</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <coverage.data.skip>true</coverage.data.skip>
+      </properties>
+    </profile>
+    <profile>
+      <!--
+        Checks the line coverage of the module under test. The tests are in their own modules, so its classes are unpacked
+        next to them for JaCoCo to analyze. JaCoCo does not support early access JDKs, hence the activation.
+      -->
+      <id>coverage</id>
+      <activation>
+        <jdk>[17,27)</jdk>
+        <!-- not for the aggregator, which has no tests to record coverage data -->
+        <file>
+          <exists>${basedir}/src/test/java</exists>
+        </file>
+      </activation>
+      <build>
+        <plugins>
+          <!-- declared before JaCoCo, so that the classes are unpacked before JaCoCo analyzes them -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-dependency-plugin</artifactId>
+            <version>3.11.0</version>
+            <executions>
+              <execution>
+                <id>unpack-module-under-test</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>unpack-dependencies</goal>
+                </goals>
+                <configuration>
+                  <includeGroupIds>${project.groupId}</includeGroupIds>
+                  <excludeTransitive>true</excludeTransitive>
+                  <includes>**/*.class</includes>
+                  <excludes>module-info.class</excludes>
+                  <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- JaCoCo skips its check, without failing, when there are no classes or no execution data -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>require-coverage-data</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>enforce</goal>
+                </goals>
+                <configuration>
+                  <skip>${coverage.data.skip}</skip>
+                  <rules>
+                    <requireFilesExist>
+                      <message>There are no classes or no coverage data, so the coverage threshold cannot be checked.</message>
+                      <files>
+                        <file>${project.build.outputDirectory}/io/github/dan323/assertj/jakarta</file>
+                        <file>${project.build.directory}/jacoco.exec</file>
+                      </files>
+                    </requireFilesExist>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.16</version>
+            <executions>
+              <execution>
+                <id>prepare-agent</id>
+                <goals>
+                  <goal>prepare-agent</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>report</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>report</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>check</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>check</goal>
+                </goals>
+                <configuration>
+                  <rules>
+                    <rule>
+                      <element>BUNDLE</element>
+                      <limits>
+                        <limit>
+                          <counter>LINE</counter>
+                          <value>COVEREDRATIO</value>
+                          <minimum>0.90</minimum>
+                        </limit>
+                      </limits>
+                    </rule>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 
 </project>
