@@ -20,6 +20,9 @@ import static io.github.dan323.assertj.jakarta.validation.api.Assertions.assertT
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
 
+import java.util.Set;
+
+import org.assertj.core.presentation.HexadecimalRepresentation;
 import org.junit.jupiter.api.Test;
 
 import jakarta.validation.ConstraintViolationException;
@@ -59,6 +62,38 @@ class ConstraintViolationExceptionAssert_constraintViolations_Test {
                                                             .validate(new User("nope")));
     // WHEN/THEN
     assertThat(actual).hasMessageContaining("email").constraintViolations().hasViolation("email", Email.class);
+  }
+
+  @Test
+  void should_keep_the_description_as_is() {
+    // GIVEN
+    var actual = new ConstraintViolationException(Set.of());
+    // WHEN
+    var result = assertThat(actual).as("state %s", "%n").constraintViolations();
+    // THEN
+    then(result.getWritableAssertionInfo().descriptionText()).isEqualTo("state %n");
+  }
+
+  @Test
+  void should_keep_the_representation() {
+    // GIVEN
+    var actual = new ConstraintViolationException(Set.of());
+    var representation = new HexadecimalRepresentation();
+    // WHEN
+    var result = assertThat(actual).withRepresentation(representation).constraintViolations();
+    // THEN
+    then(result.getWritableAssertionInfo().representation()).isSameAs(representation);
+  }
+
+  @Test
+  void should_keep_the_overriding_error_message() {
+    // GIVEN
+    var actual = new ConstraintViolationException(Set.of());
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("custom").constraintViolations()
+                                                                      .hasSize(9));
+    // THEN
+    then(assertionError).hasMessage("custom");
   }
 
 }

@@ -15,6 +15,7 @@
  */
 package io.github.dan323.assertj.jakarta.json.api;
 
+import static io.github.dan323.assertj.jakarta.json.api.AssertionStates.withStateOf;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeEqualToJson.shouldBeEqualToJson;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonNumber.shouldBeJsonNumber;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonObject.shouldBeJsonObject;
@@ -331,7 +332,7 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     if (!(actual instanceof JsonObject object)) {
       throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.OBJECT));
     }
-    return new JsonObjectAssert(object).as(info.descriptionText());
+    return withStateOf(info, new JsonObjectAssert(object));
   }
 
   /// Verifies that the actual [JsonValue] is a JSON array and returns assertions for it.
@@ -354,7 +355,7 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     if (!(actual instanceof JsonArray array)) {
       throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.ARRAY));
     }
-    return new JsonArrayAssert(array).as(info.descriptionText());
+    return withStateOf(info, new JsonArrayAssert(array));
   }
 
 }
