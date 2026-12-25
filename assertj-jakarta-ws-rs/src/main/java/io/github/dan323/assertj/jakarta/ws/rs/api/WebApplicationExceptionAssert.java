@@ -54,7 +54,7 @@ public class WebApplicationExceptionAssert
     isNotNull();
     var assertion = new ResponseAssert(actual.getResponse());
     assertion.getWritableAssertionInfo().description(info.description());
-    assertion.overridingErrorMessage(() -> info.overridingErrorMessage());
+    assertion.getWritableAssertionInfo().overridingErrorMessage(info.overridingErrorMessage());
     assertion.getWritableAssertionInfo().useRepresentation(info.representation());
     return assertion;
   }
