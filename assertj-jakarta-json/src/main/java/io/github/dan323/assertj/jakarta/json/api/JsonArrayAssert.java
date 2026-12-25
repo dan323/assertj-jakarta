@@ -15,6 +15,7 @@
  */
 package io.github.dan323.assertj.jakarta.json.api;
 
+import static io.github.dan323.assertj.jakarta.json.api.AssertionStates.withStateOf;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveValueAt.shouldHaveValueAt;
 import static java.util.Objects.requireNonNull;
 
@@ -149,11 +150,7 @@ public class JsonArrayAssert extends AbstractListAssert<JsonArrayAssert, List<? 
   }
 
   private JsonValueAssert asValue() {
-    var assertion = new JsonValueAssert(toJsonArray());
-    assertion.getWritableAssertionInfo().description(info.description());
-    assertion.getWritableAssertionInfo().overridingErrorMessage(info.overridingErrorMessage());
-    assertion.getWritableAssertionInfo().useRepresentation(info.representation());
-    return assertion;
+    return withStateOf(info, new JsonValueAssert(toJsonArray()));
   }
 
   @Override

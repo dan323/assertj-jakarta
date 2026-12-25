@@ -15,6 +15,7 @@
  */
 package io.github.dan323.assertj.jakarta.ws.rs.api;
 
+import static io.github.dan323.assertj.jakarta.ws.rs.api.AssertionStates.withStateOf;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldContainHeader.shouldContainHeader;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveCookie.shouldHaveCookie;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveEntity.shouldHaveEntity;
@@ -357,7 +358,7 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   public <T> ObjectAssert<T> entity(Class<T> type) {
     requireNonNull(type, "The entity type should not be null");
     hasEntity();
-    return new ObjectAssert<>(readEntity(type)).as(info.descriptionText());
+    return withStateOf(info, new ObjectAssert<>(readEntity(type)));
   }
 
   private <T> T readEntity(Class<T> type) {

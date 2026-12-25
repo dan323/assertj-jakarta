@@ -15,6 +15,8 @@
  */
 package io.github.dan323.assertj.jakarta.ws.rs.api;
 
+import static io.github.dan323.assertj.jakarta.ws.rs.api.AssertionStates.withStateOf;
+
 import org.assertj.core.api.AbstractThrowableAssert;
 
 import jakarta.ws.rs.WebApplicationException;
@@ -52,11 +54,7 @@ public class WebApplicationExceptionAssert
   /// @throws AssertionError if the actual [WebApplicationException] is `null`.
   public ResponseAssert response() {
     isNotNull();
-    var assertion = new ResponseAssert(actual.getResponse());
-    assertion.getWritableAssertionInfo().description(info.description());
-    assertion.getWritableAssertionInfo().overridingErrorMessage(info.overridingErrorMessage());
-    assertion.getWritableAssertionInfo().useRepresentation(info.representation());
-    return assertion;
+    return withStateOf(info, new ResponseAssert(actual.getResponse()));
   }
 
 }

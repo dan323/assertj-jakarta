@@ -15,6 +15,8 @@
  */
 package io.github.dan323.assertj.jakarta.validation.api;
 
+import static io.github.dan323.assertj.jakarta.validation.api.AssertionStates.withStateOf;
+
 import org.assertj.core.api.AbstractThrowableAssert;
 
 import jakarta.validation.ConstraintViolation;
@@ -55,7 +57,7 @@ public class ConstraintViolationExceptionAssert
   public ConstraintViolationsAssert<Object> constraintViolations() {
     isNotNull();
     Iterable<? extends ConstraintViolation<Object>> violations = (Iterable<? extends ConstraintViolation<Object>>) (Iterable<?>) actual.getConstraintViolations();
-    return new ConstraintViolationsAssert<>(violations).as(info.descriptionText());
+    return withStateOf(info, new ConstraintViolationsAssert<>(violations));
   }
 
 }

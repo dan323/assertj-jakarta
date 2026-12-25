@@ -21,6 +21,7 @@ import static io.github.dan323.assertj.jakarta.tests.json.util.AssertionsUtil.ex
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
 
+import org.assertj.core.presentation.HexadecimalRepresentation;
 import org.junit.jupiter.api.Test;
 
 import jakarta.json.Json;
@@ -54,6 +55,37 @@ class JsonValueAssert_asJsonArray_Test {
     JsonValue actual = Json.createArrayBuilder().build();
     // WHEN/THEN
     assertThat(actual).asJsonArray().isEmpty();
+  }
+
+  @Test
+  void should_keep_the_description_as_is() {
+    // GIVEN
+    JsonValue actual = Json.createArrayBuilder().add(1).build();
+    // WHEN
+    var result = assertThat(actual).as("state %s", "%n").asJsonArray();
+    // THEN
+    then(result.getWritableAssertionInfo().descriptionText()).isEqualTo("state %n");
+  }
+
+  @Test
+  void should_keep_the_representation() {
+    // GIVEN
+    JsonValue actual = Json.createArrayBuilder().add(1).build();
+    var representation = new HexadecimalRepresentation();
+    // WHEN
+    var result = assertThat(actual).withRepresentation(representation).asJsonArray();
+    // THEN
+    then(result.getWritableAssertionInfo().representation()).isSameAs(representation);
+  }
+
+  @Test
+  void should_keep_the_overriding_error_message() {
+    // GIVEN
+    JsonValue actual = Json.createArrayBuilder().add(1).build();
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("custom").asJsonArray().hasSize(9));
+    // THEN
+    then(assertionError).hasMessage("custom");
   }
 
 }

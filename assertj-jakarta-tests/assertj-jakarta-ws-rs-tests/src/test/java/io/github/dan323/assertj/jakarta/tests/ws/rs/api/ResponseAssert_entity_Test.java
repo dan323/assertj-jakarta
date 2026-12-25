@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
+import org.assertj.core.presentation.HexadecimalRepresentation;
 import org.junit.jupiter.api.Test;
 
 import com.sun.net.httpserver.HttpServer;
@@ -91,6 +92,38 @@ class ResponseAssert_entity_Test {
     } finally {
       server.stop(0);
     }
+  }
+
+  @Test
+  void should_keep_the_description_as_is() {
+    // GIVEN
+    Response actual = Response.ok("Ada").build();
+    // WHEN
+    var result = assertThat(actual).as("state %s", "%n").entity(String.class);
+    // THEN
+    then(result.getWritableAssertionInfo().descriptionText()).isEqualTo("state %n");
+  }
+
+  @Test
+  void should_keep_the_representation() {
+    // GIVEN
+    Response actual = Response.ok("Ada").build();
+    var representation = new HexadecimalRepresentation();
+    // WHEN
+    var result = assertThat(actual).withRepresentation(representation).entity(String.class);
+    // THEN
+    then(result.getWritableAssertionInfo().representation()).isSameAs(representation);
+  }
+
+  @Test
+  void should_keep_the_overriding_error_message() {
+    // GIVEN
+    Response actual = Response.ok("Ada").build();
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("custom").entity(String.class)
+                                                                      .isNull());
+    // THEN
+    then(assertionError).hasMessage("custom");
   }
 
 }
