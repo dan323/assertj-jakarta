@@ -74,6 +74,15 @@ jobs:
         if: steps.java.outcome == 'failure'
         uses: oracle-actions/setup-java@fff43251af9936a0e6a4d5d0946e14f1680e9b6b # v1.5.0
         with: *java-2
+      - name: Cache Maven
+        # unlike actions/setup-java, the step above does not cache anything
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: jdk-java-net-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: jdk-java-net-maven-
       - name: Download Maven
         shell: bash
         # the download sometimes fails, so try up to three times
