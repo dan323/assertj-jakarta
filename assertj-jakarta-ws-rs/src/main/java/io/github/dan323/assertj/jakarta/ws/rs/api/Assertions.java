@@ -15,6 +15,7 @@
  */
 package io.github.dan323.assertj.jakarta.ws.rs.api;
 
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
 /// The entry point for all Jakarta RESTful Web Services assertions.
@@ -28,6 +29,14 @@ public class Assertions implements InstanceOfAssertFactories {
   /// @return the created assertion
   public static ResponseAssert assertThat(final Response actual) {
     return new ResponseAssert(actual);
+  }
+
+  /// Creates an assertion for the given [WebApplicationException] or one of its subclasses.
+  ///
+  /// @param actual the actual value
+  /// @return the created assertion
+  public static WebApplicationExceptionAssert assertThat(final WebApplicationException actual) {
+    return new WebApplicationExceptionAssert(actual);
   }
 
   /// protected to avoid direct instantiation but allowing subclassing.
