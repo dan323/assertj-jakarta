@@ -148,7 +148,7 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     if (!resolves(jsonPointer, structure)) {
       throw assertionError(shouldHaveValueAt(actual, pointer));
     }
-    return new JsonValueAssert(jsonPointer.getValue(structure));
+    return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(structure)));
   }
 
   /// Verifies that the actual [JsonValue] is a JSON number equal to the given one.

@@ -66,7 +66,7 @@ public class JsonObjectAssert extends AbstractMapAssert<JsonObjectAssert, JsonOb
     if (!jsonPointer.containsValue(actual)) {
       throw assertionError(shouldHaveValueAt(actual, pointer));
     }
-    return new JsonValueAssert(jsonPointer.getValue(actual));
+    return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(actual)));
   }
 
   /// Verifies that the actual value has the given type.

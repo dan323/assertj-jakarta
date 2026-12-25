@@ -71,7 +71,7 @@ public class JsonArrayAssert extends AbstractListAssert<JsonArrayAssert, List<? 
     if (!jsonPointer.containsValue(array)) {
       throw assertionError(shouldHaveValueAt(array, pointer));
     }
-    return new JsonValueAssert(jsonPointer.getValue(array));
+    return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(array)));
   }
 
   /// Verifies that the actual value has the given type.
