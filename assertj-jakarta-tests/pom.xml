@@ -22,6 +22,9 @@
 
   <properties>
     <maven.deploy.skip>true</maven.deploy.skip>
+    <!-- declared so that the coverage data check can be skipped together with the tests -->
+    <skipTests>false</skipTests>
+    <coverage.data.skip>${skipTests}</coverage.data.skip>
   </properties>
 
   <build>
@@ -62,6 +65,10 @@
       <id>coverage</id>
       <activation>
         <jdk>[17,27)</jdk>
+        <!-- not for the aggregator, which has no tests to record coverage data -->
+        <file>
+          <exists>${basedir}/src/test/java</exists>
+        </file>
       </activation>
       <build>
         <plugins>
@@ -83,6 +90,31 @@
                   <includes>**/*.class</includes>
                   <excludes>module-info.class</excludes>
                   <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- JaCoCo skips its check, without failing, when there is no execution data -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>require-coverage-data</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>enforce</goal>
+                </goals>
+                <configuration>
+                  <skip>${coverage.data.skip}</skip>
+                  <rules>
+                    <requireFilesExist>
+                      <message>No coverage data was recorded, so the coverage threshold cannot be checked.</message>
+                      <files>
+                        <file>${project.build.directory}/jacoco.exec</file>
+                      </files>
+                    </requireFilesExist>
+                  </rules>
                 </configuration>
               </execution>
             </executions>
