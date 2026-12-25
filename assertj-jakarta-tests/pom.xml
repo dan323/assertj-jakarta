@@ -17,10 +17,91 @@
     <module>assertj-jakarta-validation-tests</module>
     <module>assertj-jakarta-json-tests</module>
     <module>assertj-jakarta-ws-rs-tests</module>
+    <module>assertj-jakarta-osgi-tests</module>
   </modules>
 
   <properties>
     <maven.deploy.skip>true</maven.deploy.skip>
   </properties>
+
+  <profiles>
+    <profile>
+      <!--
+        Checks the line coverage of the module under test. The tests are in their own modules, so its classes are unpacked
+        next to them for JaCoCo to analyze. JaCoCo does not support early access JDKs, hence the activation.
+      -->
+      <id>coverage</id>
+      <activation>
+        <jdk>[17,27)</jdk>
+      </activation>
+      <build>
+        <plugins>
+          <!-- declared before JaCoCo, so that the classes are unpacked before JaCoCo analyzes them -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-dependency-plugin</artifactId>
+            <version>3.11.0</version>
+            <executions>
+              <execution>
+                <id>unpack-module-under-test</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>unpack-dependencies</goal>
+                </goals>
+                <configuration>
+                  <includeGroupIds>${project.groupId}</includeGroupIds>
+                  <excludeTransitive>true</excludeTransitive>
+                  <includes>**/*.class</includes>
+                  <excludes>module-info.class</excludes>
+                  <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.16</version>
+            <executions>
+              <execution>
+                <id>prepare-agent</id>
+                <goals>
+                  <goal>prepare-agent</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>report</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>report</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>check</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>check</goal>
+                </goals>
+                <configuration>
+                  <rules>
+                    <rule>
+                      <element>BUNDLE</element>
+                      <limits>
+                        <limit>
+                          <counter>LINE</counter>
+                          <value>COVEREDRATIO</value>
+                          <minimum>0.90</minimum>
+                        </limit>
+                      </limits>
+                    </rule>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 
 </project>
