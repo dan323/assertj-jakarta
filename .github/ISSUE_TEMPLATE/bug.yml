@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work as documented
+labels: [ 'bug' ]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Test case reproducing the bug
+      render: java
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: AssertJ Jakarta, AssertJ Core, the Jakarta API and its implementation, and Java.
+    validations:
+      required: true

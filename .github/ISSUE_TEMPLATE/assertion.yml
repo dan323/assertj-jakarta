@@ -1,0 +1,23 @@
+name: New assertion
+description: Propose a new assertion or a new module
+labels: [ 'enhancement', 'area: assertions' ]
+body:
+  - type: textarea
+    id: today
+    attributes:
+      label: The check you write by hand today
+      description: Assertions are chosen by how often real projects need them.
+      render: java
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The assertion you would like to write
+      render: java
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
