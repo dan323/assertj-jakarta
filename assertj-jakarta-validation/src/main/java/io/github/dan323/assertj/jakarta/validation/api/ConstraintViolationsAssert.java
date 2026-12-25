@@ -15,6 +15,8 @@
  */
 package io.github.dan323.assertj.jakarta.validation.api;
 
+import static io.github.dan323.assertj.jakarta.validation.api.AssertionStates.withStateOf;
+import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveSingleViolation.shouldHaveSingleViolation;
 import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolation.shouldHaveViolation;
 import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolationAt.shouldHaveViolationAt;
 import static io.github.dan323.assertj.jakarta.validation.error.ShouldHaveViolationWithMessage.shouldHaveViolationWithMessage;
@@ -31,7 +33,6 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.assertj.core.api.AbstractIterableAssert;
-import org.assertj.core.api.ObjectAssert;
 
 import jakarta.validation.ConstraintViolation;
 
@@ -42,7 +43,7 @@ import jakarta.validation.ConstraintViolation;
 /// @param <T> the type of the validated bean
 /// @author dan323
 public class ConstraintViolationsAssert<T> extends
-    AbstractIterableAssert<ConstraintViolationsAssert<T>, Iterable<? extends ConstraintViolation<T>>, ConstraintViolation<T>, ObjectAssert<ConstraintViolation<T>>> {
+    AbstractIterableAssert<ConstraintViolationsAssert<T>, Iterable<? extends ConstraintViolation<T>>, ConstraintViolation<T>, ConstraintViolationAssert<T>> {
 
   /// Creates a new assertion for the given constraint violations.
   ///
@@ -187,9 +188,79 @@ public class ConstraintViolationsAssert<T> extends
     return myself;
   }
 
+  /// Navigates to the only violation at the given property path.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// var violations = validator.validate(new User("Ada", "not an email"));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(violations).violation("email").hasInvalidValue("not an email");
+  ///
+  /// // this assertion fails
+  /// assertThat(violations).violation("name");
+  /// ```
+  ///
+  /// @param path the property path, such as `address.city`.
+  /// @return a new assertion object for the violation.
+  /// @throws NullPointerException if an argument is `null`.
+  /// @throws AssertionError if the actual constraint violations are `null`.
+  /// @throws AssertionError if no violation or more than one matches.
+  public ConstraintViolationAssert<T> violation(String path) {
+    requireNonNull(path, "The path to look for should not be null");
+    isNotNull();
+    List<ConstraintViolation<T>> found = StreamSupport.stream(actual.spliterator(), false)
+                                                      .filter(violation -> isAt(violation, path))
+                                                      .collect(Collectors.toList());
+    if (found.isEmpty()) {
+      throw assertionError(shouldHaveViolationAt(actual, path));
+    }
+    if (found.size() > 1) {
+      throw assertionError(shouldHaveSingleViolation(actual, path, found));
+    }
+    return withStateOf(info, new ConstraintViolationAssert<>(found.get(0)));
+  }
+
+  /// Navigates to the only violation of the given constraint at the given property path.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// var violations = validator.validate(new User("Ada", "not an email"));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(violations).violation("email", Email.class).hasInvalidValue("not an email");
+  ///
+  /// // this assertion fails
+  /// assertThat(violations).violation("email", NotBlank.class);
+  /// ```
+  ///
+  /// @param path the property path, such as `address.city`.
+  /// @param constraint the constraint annotation type.
+  /// @return a new assertion object for the violation.
+  /// @throws NullPointerException if an argument is `null`.
+  /// @throws AssertionError if the actual constraint violations are `null`.
+  /// @throws AssertionError if no violation or more than one matches.
+  public ConstraintViolationAssert<T> violation(String path, Class<? extends Annotation> constraint) {
+    requireNonNull(path, "The path to look for should not be null");
+    requireNonNull(constraint, "The constraint to look for should not be null");
+    isNotNull();
+    List<ConstraintViolation<T>> found = StreamSupport.stream(actual.spliterator(), false)
+                                                      .filter(violation -> isAt(violation, path) && isOf(violation, constraint))
+                                                      .collect(Collectors.toList());
+    if (found.isEmpty()) {
+      throw assertionError(shouldHaveViolation(actual, path, constraint));
+    }
+    if (found.size() > 1) {
+      throw assertionError(shouldHaveSingleViolation(actual, path, constraint, found));
+    }
+    return withStateOf(info, new ConstraintViolationAssert<>(found.get(0)));
+  }
+
   @Override
-  protected ObjectAssert<ConstraintViolation<T>> toAssert(ConstraintViolation<T> value, String description) {
-    return new ObjectAssert<>(value).as(description);
+  protected ConstraintViolationAssert<T> toAssert(ConstraintViolation<T> value, String description) {
+    return new ConstraintViolationAssert<>(value).as(description);
   }
 
   @Override

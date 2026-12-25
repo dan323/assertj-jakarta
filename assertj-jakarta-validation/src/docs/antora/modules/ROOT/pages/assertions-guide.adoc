@@ -41,6 +41,39 @@ include::example$java/example/validation/JakartaValidationAssertionsExample.java
 NOTE: `hasViolationWithMessage` compares the interpolated message.
 Unless the constraint declares a literal `message`, it depends on the default locale.
 
+== A single constraint violation
+
+`violation` navigates to the only violation which matches, and fails if there is none or more than one.
+The elements of the violations, for instance from `singleElement()`, offer the same assertions, in addition to the `Object` ones.
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#violation(java.lang.String)[`violation`]
+|Navigates to the violation at the given property path.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationsAssert.html#violation(java.lang.String,java.lang.Class)[`violation`]
+|Navigates to the violation of the given constraint at the given property path.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationAssert.html#hasMessage(java.lang.String)[`hasMessage`]
+|Verifies the interpolated message.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationAssert.html#hasMessageTemplate(java.lang.String)[`hasMessageTemplate`]
+|Verifies the message template, which does not depend on the locale.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationAssert.html#hasInvalidValue(java.lang.Object)[`hasInvalidValue`]
+|Verifies the value which failed the validation.
+
+|{assertj-jakarta-validation-javadoc}/io.github.dan323.assertj.jakarta.validation/io/github/dan323/assertj/jakarta/validation/api/ConstraintViolationAssert.html#hasConstraint(java.lang.Class)[`hasConstraint`]
+|Verifies the violated constraint.
+|===
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=single-violation,indent=0]
+----
+
 == ConstraintViolationException
 
 In addition to `Throwable` {assertj-core-javadoc}/org.assertj.core/org/assertj/core/api/AbstractThrowableAssert.html#method-summary[assertions], the following is available.

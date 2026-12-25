@@ -66,6 +66,17 @@ class JakartaValidationAssertionsExample {
   }
 
   @Test
+  void singleViolation() {
+    // tag::single-violation[]
+    Set<ConstraintViolation<User>> violations = validator.validate(new User("Ada", "not an email"));
+
+    assertThat(violations).violation("email", Email.class)
+                          .hasMessageTemplate("not a valid email")
+                          .hasInvalidValue("not an email");
+    // end::single-violation[]
+  }
+
+  @Test
   void exception() {
     // tag::exception[]
     var exception = new ConstraintViolationException(validator.validate(new User("Ada", "not an email")));
