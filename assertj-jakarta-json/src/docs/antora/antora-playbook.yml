@@ -10,6 +10,7 @@ content:
     - url: ./../../../.. # the local repository, relative to this playbook
       branches: HEAD # use the worktree so that uncommitted changes are included
       start_path: assertj-jakarta-json/src/docs/antora
+      edit_url: 'https://github.com/dan323/assertj-jakarta/edit/main/{path}'
 runtime:
   log:
     failure_level: warn
