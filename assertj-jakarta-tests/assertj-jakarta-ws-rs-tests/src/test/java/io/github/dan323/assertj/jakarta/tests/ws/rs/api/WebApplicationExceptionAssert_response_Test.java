@@ -21,6 +21,7 @@ import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveStatus.shou
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
 
+import org.assertj.core.presentation.HexadecimalRepresentation;
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.NotFoundException;
@@ -46,6 +47,39 @@ class WebApplicationExceptionAssert_response_Test {
     var assertionError = expectAssertionError(() -> assertThat(actual).as("lookup").response().hasStatus(200));
     // THEN
     then(assertionError).hasMessage("[lookup] " + shouldHaveStatus(actual.getResponse(), 200).create());
+  }
+
+  @Test
+  void should_keep_the_description_as_is() {
+    // GIVEN
+    var actual = new NotFoundException();
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).as("lookup %s", "%n").response().hasStatus(200));
+    // THEN
+    then(assertionError).hasMessage("[lookup %n] " + shouldHaveStatus(actual.getResponse(), 200).create());
+  }
+
+  @Test
+  void should_keep_the_overriding_error_message() {
+    // GIVEN
+    var actual = new NotFoundException();
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("100% custom")
+                                                                      .response()
+                                                                      .hasStatus(200));
+    // THEN
+    then(assertionError).hasMessage("100% custom");
+  }
+
+  @Test
+  void should_keep_the_representation() {
+    // GIVEN
+    var actual = new NotFoundException();
+    var representation = new HexadecimalRepresentation();
+    // WHEN
+    var result = assertThat(actual).withRepresentation(representation).response();
+    // THEN
+    then(result.getWritableAssertionInfo().representation()).isSameAs(representation);
   }
 
   @Test

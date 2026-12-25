@@ -52,7 +52,11 @@ public class WebApplicationExceptionAssert
   /// @throws AssertionError if the actual [WebApplicationException] is `null`.
   public ResponseAssert response() {
     isNotNull();
-    return new ResponseAssert(actual.getResponse()).as(info.descriptionText());
+    var assertion = new ResponseAssert(actual.getResponse());
+    assertion.getWritableAssertionInfo().description(info.description());
+    assertion.getWritableAssertionInfo().overridingErrorMessage(info.overridingErrorMessage());
+    assertion.getWritableAssertionInfo().useRepresentation(info.representation());
+    return assertion;
   }
 
 }
