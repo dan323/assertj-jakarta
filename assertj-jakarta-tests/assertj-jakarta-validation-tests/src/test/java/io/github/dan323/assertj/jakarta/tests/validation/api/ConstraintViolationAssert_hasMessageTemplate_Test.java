@@ -25,12 +25,12 @@ import org.junit.jupiter.api.Test;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 class ConstraintViolationAssert_hasMessageTemplate_Test {
 
-  record User(@NotBlank String name, @Email(message = "not a valid email") String email) {
+  record User(@NotBlank String name, @Size(min = 5, message = "at least {min} characters") String email) {
   }
 
   @Test
@@ -38,7 +38,7 @@ class ConstraintViolationAssert_hasMessageTemplate_Test {
     // GIVEN
     ConstraintViolation<User> actual = null;
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessageTemplate("not a valid email"));
+    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessageTemplate("at least {min} characters"));
     // THEN
     then(assertionError).hasMessage(actualIsNull());
   }
@@ -49,9 +49,10 @@ class ConstraintViolationAssert_hasMessageTemplate_Test {
     var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
     var actual = violations.iterator().next();
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessageTemplate("{other}"));
+    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessageTemplate("at least 5 characters"));
     // THEN
-    then(assertionError).hasMessage(shouldHaveMessageTemplate(actual, "{other}", "not a valid email").create());
+    then(assertionError).hasMessage(shouldHaveMessageTemplate(actual, "at least 5 characters",
+                                                              "at least {min} characters").create());
   }
 
   @Test
@@ -60,7 +61,7 @@ class ConstraintViolationAssert_hasMessageTemplate_Test {
     var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
     var actual = violations.iterator().next();
     // WHEN/THEN
-    assertThat(actual).hasMessageTemplate("not a valid email");
+    assertThat(actual).hasMessageTemplate("at least {min} characters");
   }
 
 }

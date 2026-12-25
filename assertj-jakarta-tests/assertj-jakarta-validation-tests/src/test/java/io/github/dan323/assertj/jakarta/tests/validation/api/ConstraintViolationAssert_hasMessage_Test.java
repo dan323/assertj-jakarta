@@ -25,12 +25,12 @@ import org.junit.jupiter.api.Test;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 class ConstraintViolationAssert_hasMessage_Test {
 
-  record User(@NotBlank String name, @Email(message = "not a valid email") String email) {
+  record User(@NotBlank String name, @Size(min = 5, message = "at least {min} characters") String email) {
   }
 
   @Test
@@ -38,7 +38,7 @@ class ConstraintViolationAssert_hasMessage_Test {
     // GIVEN
     ConstraintViolation<User> actual = null;
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessage("not a valid email"));
+    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessage("at least 5 characters"));
     // THEN
     then(assertionError).hasMessage(actualIsNull());
   }
@@ -49,9 +49,9 @@ class ConstraintViolationAssert_hasMessage_Test {
     var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
     var actual = violations.iterator().next();
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessage("other"));
+    var assertionError = expectAssertionError(() -> assertThat(actual).hasMessage("at least {min} characters"));
     // THEN
-    then(assertionError).hasMessage(shouldHaveMessage(actual, "other", "not a valid email").create());
+    then(assertionError).hasMessage(shouldHaveMessage(actual, "at least {min} characters", "at least 5 characters").create());
   }
 
   @Test
@@ -60,7 +60,7 @@ class ConstraintViolationAssert_hasMessage_Test {
     var violations = Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope"));
     var actual = violations.iterator().next();
     // WHEN/THEN
-    assertThat(actual).hasMessage("not a valid email");
+    assertThat(actual).hasMessage("at least 5 characters");
   }
 
 }
