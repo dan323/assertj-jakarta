@@ -84,6 +84,18 @@ class WebApplicationExceptionAssert_response_Test {
   }
 
   @Test
+  void should_allow_overriding_the_error_message_on_the_response() {
+    // GIVEN
+    var actual = new NotFoundException();
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).response()
+                                                                      .overridingErrorMessage("on the response")
+                                                                      .hasStatus(200));
+    // THEN
+    then(assertionError).hasMessage("on the response");
+  }
+
+  @Test
   void should_keep_the_representation() {
     // GIVEN
     var actual = new NotFoundException();
