@@ -28,7 +28,7 @@ On acceptance, the `io.github.dan323` group id and packages would move to `org.a
 
 The layout follows AssertJ Guava: assertions in `api`, error messages in `error`, a `module-info.java` and OSGi manifest per module.
 Tests live in `assertj-jakarta-tests`, one `<AssertClass>_<assertion>_Test` class per assertion.
-See AssertJ's [contributing guide](https://github.com/assertj/assertj/blob/main/CONTRIBUTING.md) for the conventions on Javadoc and tests.
+See the [contributing guide](CONTRIBUTING.md) for the conventions on Javadoc and tests.
 
 ## User guides
 

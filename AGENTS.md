@@ -2,7 +2,7 @@
 
 This file defines the technical stack, development conventions, and documentation standards for this repository. All AI agents, code generators, and automated review tools must strictly adhere to these rules. If a more specific `AGENTS.md` exists deeper in the tree, follow that file for the narrower scope.
 
-This project is meant to be proposed to AssertJ, so follow [AssertJ's contribution guidelines](https://github.com/assertj/assertj/blob/main/CONTRIBUTING.md) where this file says nothing.
+Follow the [project's contribution guidelines](CONTRIBUTING.md).
 
 ## Technical Stack
 * **Build Toolchain**: Use JDK 25 or newer to build the project and generate documentation.
