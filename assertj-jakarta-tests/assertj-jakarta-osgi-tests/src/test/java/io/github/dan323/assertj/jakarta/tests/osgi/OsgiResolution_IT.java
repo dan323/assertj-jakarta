@@ -35,7 +35,7 @@ import org.osgi.framework.launch.FrameworkFactory;
 import org.osgi.framework.wiring.FrameworkWiring;
 
 /// Verifies that the OSGi metadata of the modules is enough for a framework to resolve them.
-class OsgiResolution_Test {
+class OsgiResolution_IT {
 
   private static final String PREFIX = "assertj-jakarta-";
 
