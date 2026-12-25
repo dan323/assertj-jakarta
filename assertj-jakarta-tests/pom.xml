@@ -24,6 +24,35 @@
     <maven.deploy.skip>true</maven.deploy.skip>
   </properties>
 
+  <build>
+    <plugins>
+      <!-- outside the profile: a build on a JDK without coverage must remove them too -->
+      <!-- removes the classes unpacked by a previous build, which would otherwise be tested instead of the current ones -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>remove-unpacked-classes</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <configuration>
+              <excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets>
+                <fileset>
+                  <directory>${project.build.outputDirectory}</directory>
+                </fileset>
+              </filesets>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
   <profiles>
     <profile>
       <!--
@@ -36,29 +65,6 @@
       </activation>
       <build>
         <plugins>
-          <!-- removes the classes unpacked by a previous build, which would otherwise be tested instead of the current ones -->
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-clean-plugin</artifactId>
-            <version>3.5.0</version>
-            <executions>
-              <execution>
-                <id>remove-unpacked-classes</id>
-                <phase>process-resources</phase>
-                <goals>
-                  <goal>clean</goal>
-                </goals>
-                <configuration>
-                  <excludeDefaultDirectories>true</excludeDefaultDirectories>
-                  <filesets>
-                    <fileset>
-                      <directory>${project.build.outputDirectory}</directory>
-                    </fileset>
-                  </filesets>
-                </configuration>
-              </execution>
-            </executions>
-          </plugin>
           <!-- declared before JaCoCo, so that the classes are unpacked before JaCoCo analyzes them -->
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
