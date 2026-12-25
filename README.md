@@ -32,6 +32,8 @@ See the [contributing guide](CONTRIBUTING.md) for the conventions on Javadoc and
 
 ## User guides
 
+The guides are published at <https://dan323.github.io/assertj-jakarta/>.
+
 Each module keeps an [Antora](https://antora.org) guide in `src/docs/antora`, with its code examples in `src/test/java/example`.
 The examples are compiled with the module's tests, so an API change that breaks them fails the build.
 To preview a guide (the repository needs at least one commit):
