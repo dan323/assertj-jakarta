@@ -49,4 +49,23 @@ public interface InstanceOfAssertFactories {
   InstanceOfAssertFactory<ConstraintViolationException, ConstraintViolationExceptionAssert> CONSTRAINT_VIOLATION_EXCEPTION = new InstanceOfAssertFactory<>(ConstraintViolationException.class,
                                                                                                                                                            Assertions::assertThat);
 
+  /// [InstanceOfAssertFactory] for a single [ConstraintViolation], assuming `Object` as bean type.
+  ///
+  /// @see #constraintViolation(Class)
+  @SuppressWarnings("rawtypes") // rawtypes: using Class instance
+  InstanceOfAssertFactory<ConstraintViolation, ConstraintViolationAssert<Object>> CONSTRAINT_VIOLATION = constraintViolation(Object.class);
+
+  /// [InstanceOfAssertFactory] for a single [ConstraintViolation].
+  ///
+  /// @param <T> the type of the validated bean
+  /// @param beanType the bean type instance
+  /// @return the factory instance
+  ///
+  /// @see #CONSTRAINT_VIOLATION
+  @SuppressWarnings({ "rawtypes", "unchecked", "unused" }) // unused: parameter needed for type inference
+  static <T> InstanceOfAssertFactory<ConstraintViolation, ConstraintViolationAssert<T>> constraintViolation(Class<T> beanType) {
+    return new InstanceOfAssertFactory<>(ConstraintViolation.class,
+                                         actual -> new ConstraintViolationAssert<>((ConstraintViolation<T>) actual));
+  }
+
 }

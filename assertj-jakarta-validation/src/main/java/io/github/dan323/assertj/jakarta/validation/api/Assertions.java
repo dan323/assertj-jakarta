@@ -35,6 +35,15 @@ public class Assertions implements InstanceOfAssertFactories {
     return new ConstraintViolationsAssert<>(actual);
   }
 
+  /// Creates an assertion for the given [ConstraintViolation].
+  ///
+  /// @param <T> the type of the validated bean
+  /// @param actual the actual value
+  /// @return the created assertion
+  public static <T> ConstraintViolationAssert<T> assertThat(final ConstraintViolation<T> actual) {
+    return new ConstraintViolationAssert<>(actual);
+  }
+
   /// Creates an assertion for the given [ConstraintViolationException].
   ///
   /// @param actual the actual value
