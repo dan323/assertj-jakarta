@@ -33,7 +33,7 @@ jobs:
           cache: 'maven'
           server-id: central
           server-username-env-var: MAVEN_CENTRAL_USERNAME
-          server-password-env-var: MAVEN_CENTRAL_TOKEN
+          server-password-env-var: MAVEN_CENTRAL_TOKEN # NOSONAR the name of a variable, not a password
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
       - name: Publish to Maven Central
         run: |

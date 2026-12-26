@@ -141,7 +141,7 @@ jobs:
           cache: 'maven'
           server-id: central
           server-username-env-var: MAVEN_CENTRAL_USERNAME
-          server-password-env-var: MAVEN_CENTRAL_TOKEN
+          server-password-env-var: MAVEN_CENTRAL_TOKEN # NOSONAR the name of a variable, not a password
       - name: Publish to Maven Central
         # already tested by the other jobs; snapshots do not need to be signed
         run: ./mvnw $MAVEN_ARGS deploy -Ppublish -DskipTests -Dgpg.skip
