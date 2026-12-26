@@ -11,6 +11,11 @@ Follow the [project's contribution guidelines](CONTRIBUTING.md).
 * **Dependency Management**: Maven (always use the wrapper via `./mvnw`).
 * **Testing Ecosystem**: JUnit and AssertJ.
 
+## Branch Names
+* Name a branch after its change, in lowercase words separated by hyphens (e.g., `header-case`).
+* Start the name of a bug fix branch with `fix/` or `bug/` (e.g., `fix/header-case`): this labels the pull request `bug`, which lists it under "Bug fixes" in the release notes.
+* Use no other prefix. The other labels are added from the changed files (see `.github/labeler.yml`).
+
 ## Code and Testing Conventions
 
 ### Visibility and Structure

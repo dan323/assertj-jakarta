@@ -43,6 +43,12 @@ This section describes the assertions provided by AssertJ Jakarta JSON Processin
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isEqualToJson(java.lang.String)[`isEqualToJson`]
 |Verifies that the actual `JsonValue` is equal to the given JSON document, ignoring whitespace and the order of object keys. Numbers are compared as by `JsonNumber.equals`.
 
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#asString()[`asString`]
+|Verifies that the actual `JsonValue` is a JSON string and returns `String` assertions on its content, without the quotes.
+
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#asNumber()[`asNumber`]
+|Verifies that the actual `JsonValue` is a JSON number and returns `BigDecimal` assertions on its value.
+
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#asJsonObject()[`asJsonObject`]
 |Verifies that the actual `JsonValue` is a JSON object and returns assertions for it.
 
