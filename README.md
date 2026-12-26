@@ -19,6 +19,37 @@ assertThat(json).at("/address/city").isString("Paris");
 assertThat(response).hasStatus(Response.Status.OK);
 ```
 
+## Installation
+
+No release has been published yet.
+Releases will be on Maven Central, with a BOM to keep the module versions aligned:
+
+```xml
+<dependency>
+  <groupId>io.github.dan323</groupId>
+  <artifactId>assertj-jakarta-bom</artifactId>
+  <version>${assertj-jakarta.version}</version>
+  <type>pom</type>
+  <scope>import</scope>
+</dependency>
+```
+
+Import it in `dependencyManagement`, then depend on the modules you need with `test` scope.
+See [releasing](RELEASING.md) for how releases are made.
+
+## Compatibility
+
+| assertj-jakarta | AssertJ          | Jakarta EE                                       |
+|-----------------|------------------|--------------------------------------------------|
+| 0.1.x           | 3.19.0 to 3.27.7 | 11                                               |
+| 0.1.x           | 3.19.0 to 3.27.7 | 10, with one limitation in RESTful Web Services  |
+
+The limitation: on Jakarta EE 10 with Jersey, `hasHeader` only finds a header if you write its name with the same upper and lower case.
+
+Java 17 or later is required.
+AssertJ 4 is not supported yet ([#17](https://github.com/dan323/assertj-jakarta/issues/17)).
+OSGi containers, such as Eclipse, are stricter: they need AssertJ 3.27 and Jakarta EE 11.
+
 ## Contributing to AssertJ
 
 The goal is to propose these modules to the AssertJ project. They follow its formatter, import order, license header and error message conventions.

@@ -2,3 +2,4 @@
 * xref:assertions-guide.adoc[]
 * xref:dependency-metadata.adoc[]
 * {assertj-jakarta-json-javadoc}/index.html[Javadoc]
+* xref:release-notes.adoc[]

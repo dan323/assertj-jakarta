@@ -1,0 +1,44 @@
+# Releasing
+
+All modules are released together, with the same version, by the [Release workflow](.github/workflows/release.yml).
+
+## One-time setup
+
+1. In the [Central Portal](https://central.sonatype.com), check that the `io.github.dan323` namespace is verified and generate a user token.
+2. Create a GPG key and publish its public part, so that Maven Central can check the signatures:
+
+   ```shell
+   gpg --full-generate-key
+   gpg --keyserver keyserver.ubuntu.com --send-keys <key id>
+   ```
+
+3. Add the repository secrets. Each command asks for the value or reads it from the pipe, so it does not end up in the shell history:
+
+   ```shell
+   gh secret set MAVEN_CENTRAL_USERNAME   # user name of the token
+   gh secret set MAVEN_CENTRAL_TOKEN      # password of the token
+   gh secret set GPG_PASSPHRASE
+   gpg --armor --export-secret-keys <key id> | gh secret set GPG_PRIVATE_KEY
+   ```
+
+## Snapshots
+
+Enable snapshots for the namespace in the Central Portal, then let every push to `main` publish one:
+
+```shell
+gh variable set PUBLISH_SNAPSHOTS --body true
+```
+
+## Releases
+
+Run the workflow on `main`:
+
+```shell
+gh workflow run release.yml --ref main
+```
+
+The release plugin drops `-SNAPSHOT` from the version, tags `v<version>`, publishes it and moves `main` to the next patch version.
+The workflow then creates the GitHub release, with notes generated from the merged pull requests.
+
+A version published to Maven Central cannot be changed or removed.
+If the workflow fails after pushing the tag, check in the Central Portal whether the version was published before releasing again.

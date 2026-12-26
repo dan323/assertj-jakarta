@@ -1,7 +1,44 @@
 = Dependency Metadata
 
-No release has been published yet.
+Releases are published to https://central.sonatype.com/namespace/io.github.dan323[Maven Central] and listed in the xref:release-notes.adoc[release notes].
 
 * *Group ID:* `io.github.dan323`
 * *Artifact ID:* `assertj-jakarta-ws-rs`
 * *Version:* `{assertj-jakarta-version}`
+
+To keep the versions of several AssertJ Jakarta modules aligned, import the BOM and omit the versions of the modules:
+
+[source,xml,subs="attributes+"]
+----
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.dan323</groupId>
+      <artifactId>assertj-jakarta-bom</artifactId>
+      <version>{assertj-jakarta-version}</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+----
+
+== Compatibility
+
+[cols="1,1,1"]
+|===
+|assertj-jakarta-ws-rs |AssertJ |Jakarta EE
+
+|0.1.x
+|3.19.0 to 3.27.7
+|11
+
+|0.1.x
+|3.19.0 to 3.27.7
+|10, with one limitation
+|===
+
+The limitation: on Jakarta EE 10 with Jersey, `hasHeader` only finds a header if you write its name with the same upper and lower case.
+
+Java 17 or later is required.
+OSGi containers, such as Eclipse, are stricter: they need AssertJ 3.27 and Jakarta EE 11.

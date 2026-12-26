@@ -122,3 +122,29 @@ jobs:
           name: docs
           if-no-files-found: error
           path: assertj-jakarta-*/target/site
+
+  snapshot:
+
+    name: Publish Snapshot
+    needs: [java, documentation]
+    # set the repository variable once the snapshots of the namespace are enabled and the secrets exist
+    if: github.event_name == 'push' && vars.PUBLISH_SNAPSHOTS == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Maven Central
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'zulu'
+          java-version: '25'
+          cache: 'maven'
+          server-id: central
+          server-username-env-var: MAVEN_CENTRAL_USERNAME
+          server-password-env-var: MAVEN_CENTRAL_TOKEN # NOSONAR the name of a variable, not a password
+      - name: Publish to Maven Central
+        # already tested by the other jobs; snapshots do not need to be signed
+        run: ./mvnw $MAVEN_ARGS deploy -Ppublish -DskipTests -Dgpg.skip
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_TOKEN: ${{ secrets.MAVEN_CENTRAL_TOKEN }}
