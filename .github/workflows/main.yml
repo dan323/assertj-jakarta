@@ -144,6 +144,9 @@ jobs:
           server-id: central
           server-username-env-var: MAVEN_CENTRAL_USERNAME
           server-password-env-var: MAVEN_CENTRAL_TOKEN # NOSONAR the name of a variable, not a password
+          # snapshots go to another host than the releases of Maven Central, which also has the id central.
+          # Maven 3.10 only sends the credentials to the hosts listed here
+          mvn-server-repository-origins: central:https://central.sonatype.com
       - name: Publish to Maven Central
         # already tested by the other jobs; snapshots do not need to be signed
         run: ./mvnw $MAVEN_ARGS deploy -Ppublish -DskipTests -Dgpg.skip
