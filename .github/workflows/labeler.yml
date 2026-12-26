@@ -1,8 +1,8 @@
 name: Label pull requests
 
-# pull_request_target can also label pull requests from forks. Nothing from the pull request is checked out or run.
+# GitHub restricts pull_request_target on public repositories, so pull requests from forks are labelled by hand.
 on:
-  pull_request_target:
+  pull_request:
 
 permissions: {}
 
@@ -11,6 +11,8 @@ jobs:
   label:
 
     name: Label
+    # the token of a pull request from a fork cannot add labels
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
