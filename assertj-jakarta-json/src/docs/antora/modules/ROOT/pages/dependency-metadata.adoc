@@ -25,20 +25,18 @@ To keep the versions of several AssertJ Jakarta modules aligned, import the BOM 
 
 == Compatibility
 
-Java 17 or later is required.
-
-[cols="2,2,1"]
+[cols="1,1,1"]
 |===
-|Dependency |Classpath or module path |OSGi
+|assertj-jakarta-json |AssertJ |Jakarta EE
 
-|AssertJ
+|0.1.x
 |3.19.0 to 3.27.7
-|3.27 or later
+|11
 
-|Jakarta JSON Processing
-|2.0 and 2.1
-|2.1
+|0.1.x
+|3.19.0 to 3.27.7
+|10
 |===
 
-The OSGi column is what the bundle manifest requires.
-The module is built against the newest of these versions; the older ones were checked by hand by running its tests against them.
+Java 17 or later is required.
+OSGi containers, such as Eclipse, are stricter: they need AssertJ 3.27 and Jakarta EE 11.

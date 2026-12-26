@@ -39,20 +39,16 @@ See [releasing](RELEASING.md) for how releases are made.
 
 ## Compatibility
 
-The modules need Java 17 or later and are built against the newest version of each row.
+| assertj-jakarta | AssertJ          | Jakarta EE                                       |
+|-----------------|------------------|--------------------------------------------------|
+| 0.1.x           | 3.19.0 to 3.27.7 | 11                                               |
+| 0.1.x           | 3.19.0 to 3.27.7 | 10, with one limitation in RESTful Web Services  |
 
-| Dependency                | Classpath or module path | OSGi          | Module                       |
-|---------------------------|--------------------------|---------------|------------------------------|
-| AssertJ                   | 3.19.0 to 3.27.7         | 3.27 or later | all                          |
-| Jakarta Validation        | 3.0 and 3.1              | 3.1           | `assertj-jakarta-validation` |
-| Jakarta JSON Processing   | 2.0 and 2.1              | 2.1           | `assertj-jakarta-json`       |
-| Jakarta RESTful Web Services | 3.1 (see below) and 4.0 | 4.0         | `assertj-jakarta-ws-rs`      |
+The limitation: on Jakarta EE 10 with Jersey, `hasHeader` only finds a header if you write its name with the same upper and lower case.
 
-The OSGi column is what the bundle manifests require.
-With Jakarta RESTful Web Services 3.1 and Jersey 3.1, `hasHeader` only finds a header if its name has the same case.
+Java 17 or later is required.
 AssertJ 4 is not supported yet ([#17](https://github.com/dan323/assertj-jakarta/issues/17)).
-
-CI only tests the newest versions; the older ones were checked by hand by running the tests against them.
+OSGi containers, such as Eclipse, are stricter: they need AssertJ 3.27 and Jakarta EE 11.
 
 ## Contributing to AssertJ
 
