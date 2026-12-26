@@ -21,10 +21,16 @@ import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldNotHaveHeader.s
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
+
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.MockMakers;
 
-import io.github.dan323.assertj.jakarta.tests.ws.rs.util.CaseSensitiveHeadersResponse;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.Response;
 
 class ResponseAssert_doesNotHaveHeader_Test {
@@ -70,10 +76,19 @@ class ResponseAssert_doesNotHaveHeader_Test {
   @Test
   void should_fail_if_the_name_differs_only_in_case_whatever_the_implementation() {
     // GIVEN
-    Response actual = new CaseSensitiveHeadersResponse().header("X-Id", "42");
+    Response actual = responseWithCaseSensitiveHeaders(Map.of("X-Id", "42"));
     // WHEN
     var assertionError = expectAssertionError(() -> assertThat(actual).doesNotHaveHeader("x-id"));
     // THEN
     then(assertionError).hasMessageContaining("x-id");
   }
+
+  // the maps of Jersey 4 ignore the case of the names, unlike those of other implementations
+  private static Response responseWithCaseSensitiveHeaders(Map<String, String> headers) {
+    // the subclass mock maker does not attach an agent to the JVM
+    Response response = mock(Response.class, withSettings().mockMaker(MockMakers.SUBCLASS));
+    when(response.getStringHeaders()).thenReturn(new MultivaluedHashMap<>(headers));
+    return response;
+  }
+
 }
