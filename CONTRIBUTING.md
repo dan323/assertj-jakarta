@@ -54,7 +54,7 @@ To preview a guide, then open `<module>/target/site/index.html`:
 Rebase your branch on `main` rather than merging `main` into it.
 
 The release notes are generated from the titles of the merged pull requests, so write a title which makes sense to a user.
-Maintainers label each pull request (`bug`, `area: assertions`, `documentation`, `area: build` or `area: release`) to place it in the right section.
+Labels place each pull request in the right section. Most are added from the changed files; `bug` is only added to branches starting with `fix/` or `bug/`, so maintainers add it to other bug fixes.
 
 ## Legal disclaimer
 
