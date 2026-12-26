@@ -56,6 +56,8 @@ class JakartaJsonAssertionsExample {
          "trueField": true, "falseField": false, "nullField": null}""")).readValue();
 
     assertThat(profile).at("/age").isNumber(36);
+    assertThat(profile).at("/age").asNumber().isPositive();
+    assertThat(profile).at("/name").asString().startsWith("A");
     assertThat(profile).at("/score").isNumber(new BigDecimal("9.5"));
     assertThat(profile).at("/trueField").isTrue();
     assertThat(profile).at("/falseField").isFalse();

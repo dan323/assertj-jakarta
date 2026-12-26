@@ -36,6 +36,10 @@ import java.util.List;
 import java.util.Set;
 
 import org.assertj.core.api.AbstractAssert;
+import org.assertj.core.api.AbstractBigDecimalAssert;
+import org.assertj.core.api.AbstractStringAssert;
+import org.assertj.core.api.BigDecimalAssert;
+import org.assertj.core.api.StringAssert;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -310,6 +314,58 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
       // thrown when an intermediate node of the pointer does not exist
       return false;
     }
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON string and returns `String` assertions on its content, without the
+  /// quotes of the JSON text.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// JsonValue json = Json.createReader(new StringReader("{\"name\":\"Ada\",\"age\":36}")).readValue();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(json).at("/name").asString().isEqualTo("Ada");
+  ///
+  /// // this assertion fails
+  /// assertThat(json).at("/age").asString();
+  /// ```
+  ///
+  /// @return assertions on the content of the string.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON string.
+  @Override
+  public AbstractStringAssert<?> asString() {
+    isNotNull();
+    if (!(actual instanceof JsonString string)) {
+      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.STRING));
+    }
+    return withStateOf(info, new StringAssert(string.getString()));
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON number and returns `BigDecimal` assertions on its value.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// JsonValue json = Json.createReader(new StringReader("{\"name\":\"Ada\",\"age\":36}")).readValue();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(json).at("/age").asNumber().isPositive();
+  ///
+  /// // this assertion fails
+  /// assertThat(json).at("/name").asNumber();
+  /// ```
+  ///
+  /// @return assertions on the value of the number.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON number.
+  public AbstractBigDecimalAssert<?> asNumber() {
+    isNotNull();
+    if (!(actual instanceof JsonNumber number)) {
+      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.NUMBER));
+    }
+    return withStateOf(info, new BigDecimalAssert(number.bigDecimalValue()));
   }
 
   /// Verifies that the actual [JsonValue] is a JSON object and returns assertions for it.
