@@ -21,9 +21,14 @@ import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldNotHaveHeader.s
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.Response;
 
 class ResponseAssert_doesNotHaveHeader_Test {
@@ -64,6 +69,23 @@ class ResponseAssert_doesNotHaveHeader_Test {
     var thrown = catchThrowable(() -> assertThat(actual).doesNotHaveHeader((String) null));
     // THEN
     then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The header name should not be null");
+  }
+
+  @Test
+  void should_fail_if_the_name_differs_only_in_case_whatever_the_implementation() {
+    // GIVEN
+    Response actual = responseWithCaseSensitiveHeaders(Map.of("X-Id", "42"));
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).doesNotHaveHeader("x-id"));
+    // THEN
+    then(assertionError).hasMessageContaining("x-id");
+  }
+
+  // the maps of Jersey 4 ignore the case of the names, unlike those of other implementations
+  private static Response responseWithCaseSensitiveHeaders(Map<String, String> headers) {
+    Response response = mock(Response.class);
+    when(response.getStringHeaders()).thenReturn(new MultivaluedHashMap<>(headers));
+    return response;
   }
 
 }

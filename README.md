@@ -39,12 +39,9 @@ See [releasing](RELEASING.md) for how releases are made.
 
 ## Compatibility
 
-| assertj-jakarta | AssertJ          | Jakarta EE                                       |
-|-----------------|------------------|--------------------------------------------------|
-| 0.1.x           | 3.19.0 to 3.27.7 | 11                                               |
-| 0.1.x           | 3.19.0 to 3.27.7 | 10, with one limitation in RESTful Web Services  |
-
-The limitation: on Jakarta EE 10 with Jersey, `hasHeader` only finds a header if you write its name with the same upper and lower case.
+| assertj-jakarta | AssertJ          | Jakarta EE |
+|-----------------|------------------|------------|
+| 0.1.x           | 3.19.0 to 3.27.7 | 10 and 11  |
 
 Java 17 or later is required.
 AssertJ 4 is not supported yet ([#17](https://github.com/dan323/assertj-jakarta/issues/17)).

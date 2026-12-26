@@ -32,6 +32,7 @@ import static java.util.Objects.requireNonNull;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.ObjectAssert;
@@ -135,6 +136,7 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   }
 
   /// Verifies that the actual [Response] has a header with the given value among its values.
+  /// The case of the header name is ignored.
   ///
   /// Example:
   ///
@@ -158,7 +160,7 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
     requireNonNull(name, "The header name should not be null");
     requireNonNull(value, "The header value should not be null");
     isNotNull();
-    List<String> values = actual.getStringHeaders().get(name);
+    List<String> values = headerValues(name);
     if (values == null || !values.contains(value)) {
       throw assertionError(shouldHaveHeader(actual, name, value, values));
     }
@@ -202,6 +204,7 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   }
 
   /// Verifies that the actual [Response] has the given header, whatever its value.
+  /// The case of the header name is ignored.
   ///
   /// @param name the name.
   /// @return `this` assertion object.
@@ -211,13 +214,14 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   public ResponseAssert hasHeader(String name) {
     requireNonNull(name, "The header name should not be null");
     isNotNull();
-    if (!actual.getStringHeaders().containsKey(name)) {
+    if (headerValues(name) == null) {
       throw assertionError(shouldContainHeader(actual, name));
     }
     return myself;
   }
 
   /// Verifies that the actual [Response] does not have the given header.
+  /// The case of the header name is ignored.
   ///
   /// @param name the name.
   /// @return `this` assertion object.
@@ -227,7 +231,7 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   public ResponseAssert doesNotHaveHeader(String name) {
     requireNonNull(name, "The header name should not be null");
     isNotNull();
-    if (actual.getStringHeaders().containsKey(name)) {
+    if (headerValues(name) != null) {
       throw assertionError(shouldNotHaveHeader(actual, name));
     }
     return myself;
@@ -374,4 +378,12 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
     }
   }
 
+  // some implementations return a map which is case-sensitive, although header names are not
+  private List<String> headerValues(String name) {
+    List<List<String>> matches = actual.getStringHeaders().entrySet().stream()
+                                       .filter(header -> header.getKey().equalsIgnoreCase(name))
+                                       .map(Map.Entry::getValue)
+                                       .toList();
+    return matches.isEmpty() ? null : matches.stream().flatMap(List::stream).toList();
+  }
 }

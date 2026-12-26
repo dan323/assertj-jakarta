@@ -22,11 +22,15 @@ import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveHeader.shou
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.Response;
 
 class ResponseAssert_hasHeader_Test {
@@ -125,6 +129,29 @@ class ResponseAssert_hasHeader_Test {
     var thrown = catchThrowable(() -> assertThat(actual).hasHeader((String) null));
     // THEN
     then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The header name should not be null");
+  }
+
+  @Test
+  void should_ignore_the_case_of_the_name_whatever_the_implementation() {
+    // GIVEN
+    Response actual = responseWithCaseSensitiveHeaders(Map.of("X-Id", "42"));
+    // WHEN/THEN
+    assertThat(actual).hasHeader("x-id").hasHeader("x-ID", "42");
+  }
+
+  @Test
+  void should_find_the_value_among_names_differing_in_case() {
+    // GIVEN
+    Response actual = responseWithCaseSensitiveHeaders(Map.of("X-Id", "42", "x-id", "7"));
+    // WHEN/THEN
+    assertThat(actual).hasHeader("X-ID", "42").hasHeader("X-ID", "7");
+  }
+
+  // the maps of Jersey 4 ignore the case of the names, unlike those of other implementations
+  private static Response responseWithCaseSensitiveHeaders(Map<String, String> headers) {
+    Response response = mock(Response.class);
+    when(response.getStringHeaders()).thenReturn(new MultivaluedHashMap<>(headers));
+    return response;
   }
 
 }
