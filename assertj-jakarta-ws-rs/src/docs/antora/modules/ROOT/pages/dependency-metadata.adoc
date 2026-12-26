@@ -22,3 +22,24 @@ To keep the versions of several AssertJ Jakarta modules aligned, import the BOM 
   </dependencies>
 </dependencyManagement>
 ----
+
+== Compatibility
+
+Java 17 or later is required.
+
+[cols="2,2,1"]
+|===
+|Dependency |Classpath or module path |OSGi
+
+|AssertJ
+|3.19.0 to 3.27.7
+|3.27 or later
+
+|Jakarta RESTful Web Services
+|3.1 and 4.0
+|4.0
+|===
+
+The OSGi column is what the bundle manifest requires.
+With version 3.1 and Jersey 3.1, `hasHeader` only finds a header if its name has the same case.
+The module is built against the newest of these versions; the older ones were checked by hand by running its tests against them.

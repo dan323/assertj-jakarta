@@ -37,6 +37,23 @@ Releases will be on Maven Central, with a BOM to keep the module versions aligne
 Import it in `dependencyManagement`, then depend on the modules you need with `test` scope.
 See [releasing](RELEASING.md) for how releases are made.
 
+## Compatibility
+
+The modules need Java 17 or later and are built against the newest version of each row.
+
+| Dependency                | Classpath or module path | OSGi          | Module                       |
+|---------------------------|--------------------------|---------------|------------------------------|
+| AssertJ                   | 3.19.0 to 3.27.7         | 3.27 or later | all                          |
+| Jakarta Validation        | 3.0 and 3.1              | 3.1           | `assertj-jakarta-validation` |
+| Jakarta JSON Processing   | 2.0 and 2.1              | 2.1           | `assertj-jakarta-json`       |
+| Jakarta RESTful Web Services | 3.1 (see below) and 4.0 | 4.0         | `assertj-jakarta-ws-rs`      |
+
+The OSGi column is what the bundle manifests require.
+With Jakarta RESTful Web Services 3.1 and Jersey 3.1, `hasHeader` only finds a header if its name has the same case.
+AssertJ 4 is not supported yet ([#17](https://github.com/dan323/assertj-jakarta/issues/17)).
+
+CI only tests the newest versions; the older ones were checked by hand by running the tests against them.
+
 ## Contributing to AssertJ
 
 The goal is to propose these modules to the AssertJ project. They follow its formatter, import order, license header and error message conventions.
