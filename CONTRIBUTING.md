@@ -41,7 +41,7 @@ Each module keeps its [Antora](https://antora.org) user guide in `src/docs/antor
 The examples are compiled with the module's tests, so an API change which breaks them fails the build.
 They are not run as tests, because some of them fail on purpose.
 
-A new assertion needs an entry in the module's guide and in the table of the [README](README.md).
+A new assertion needs an entry in the module's guide.
 
 To preview a guide, then open `<module>/target/site/index.html`:
 
