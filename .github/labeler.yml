@@ -1,8 +1,8 @@
 # Labels added to pull requests, which place them in the release notes (see release.yml).
-# Labels added by hand are kept.
+# Labels added by hand are kept, and so are labels whose files are no longer changed: remove those by hand.
 
 bug:
-  - head-branch: [ '^fix[-/]', '^bug[-/]' ]
+  - head-branch: [ '^fix/', '^bug/' ]
 
 'area: assertions':
   - changed-files:
@@ -27,7 +27,7 @@ documentation:
 
 'area: build':
   - changed-files:
-      - any-glob-to-any-file: [ '.github/**', '.mvn/**', 'mvnw*', 'eclipse/**' ]
+      - any-glob-to-any-file: [ '.github/**', '.mvn/**', 'mvnw*', 'eclipse/**', '**/pom.xml' ]
 
 'area: release':
   - changed-files:

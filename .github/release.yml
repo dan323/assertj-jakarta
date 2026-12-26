@@ -7,10 +7,10 @@ changelog:
       labels: [ 'bug' ]
     - title: Assertions
       labels: [ 'area: assertions' ]
-    - title: Documentation
-      labels: [ 'documentation' ]
     - title: Dependency updates
       labels: [ 'dependencies' ]
+    - title: Documentation
+      labels: [ 'documentation' ]
     - title: Build and release
       labels: [ 'area: build', 'area: release' ]
     - title: Other changes
