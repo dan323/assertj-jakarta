@@ -1,5 +1,6 @@
 # Categories of the release notes GitHub generates from the merged pull requests.
 # A pull request appears in the first category matching one of its labels.
+# Most labels are added by .github/labeler.yml.
 changelog:
   categories:
     - title: Bug fixes
@@ -8,7 +9,9 @@ changelog:
       labels: [ 'area: assertions' ]
     - title: Documentation
       labels: [ 'documentation' ]
+    - title: Dependency updates
+      labels: [ 'dependencies' ]
     - title: Build and release
-      labels: [ 'area: build', 'area: release', 'dependencies' ]
+      labels: [ 'area: build', 'area: release' ]
     - title: Other changes
       labels: [ '*' ]

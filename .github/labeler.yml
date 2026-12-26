@@ -1,0 +1,34 @@
+# Labels added to pull requests, which place them in the release notes (see release.yml).
+# Labels added by hand are kept.
+
+bug:
+  - head-branch: [ '^fix[-/]', '^bug[-/]' ]
+
+'area: assertions':
+  - changed-files:
+      - any-glob-to-any-file: 'assertj-jakarta-*/src/main/java/**'
+
+'module: validation':
+  - changed-files:
+      - any-glob-to-any-file: [ 'assertj-jakarta-validation/**', 'assertj-jakarta-tests/assertj-jakarta-validation-tests/**' ]
+
+'module: json':
+  - changed-files:
+      - any-glob-to-any-file: [ 'assertj-jakarta-json/**', 'assertj-jakarta-tests/assertj-jakarta-json-tests/**' ]
+
+'module: ws-rs':
+  - changed-files:
+      - any-glob-to-any-file: [ 'assertj-jakarta-ws-rs/**', 'assertj-jakarta-tests/assertj-jakarta-ws-rs-tests/**' ]
+
+# only if nothing but documentation changes
+documentation:
+  - changed-files:
+      - any-glob-to-all-files: '{**/*.md,*/src/docs/**,antora/**}'
+
+'area: build':
+  - changed-files:
+      - any-glob-to-any-file: [ '.github/**', '.mvn/**', 'mvnw*', 'eclipse/**' ]
+
+'area: release':
+  - changed-files:
+      - any-glob-to-any-file: [ 'RELEASING.md', 'assertj-jakarta-bom/**', '.github/release.yml', '.github/workflows/release.yml' ]
