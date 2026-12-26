@@ -21,20 +21,20 @@ assertThat(response).hasStatus(Response.Status.OK);
 
 ## Installation
 
-No release has been published yet.
-Releases will be on Maven Central, with a BOM to keep the module versions aligned:
+The modules are on [Maven Central](https://central.sonatype.com/namespace/io.github.dan323).
+Import the BOM to keep their versions aligned:
 
 ```xml
 <dependency>
   <groupId>io.github.dan323</groupId>
   <artifactId>assertj-jakarta-bom</artifactId>
-  <version>${assertj-jakarta.version}</version>
+  <version>0.1.0</version>
   <type>pom</type>
   <scope>import</scope>
 </dependency>
 ```
 
-Import it in `dependencyManagement`, then depend on the modules you need with `test` scope.
+Import it in `dependencyManagement`, then depend on the modules you need with `test` scope, for example `assertj-jakarta-json`.
 See [releasing](RELEASING.md) for how releases are made.
 
 ## Compatibility
