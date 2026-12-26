@@ -39,6 +39,7 @@ gh workflow run release.yml --ref main
 
 The release plugin drops `-SNAPSHOT` from the version, tags `v<version>`, publishes it and moves `main` to the next patch version.
 The workflow then creates the GitHub release, with notes generated from the merged pull requests.
+Finally, it writes the new version to the README and the root POM, from which the user guides take it, and publishes the guides again.
 
 A version published to Maven Central cannot be changed or removed.
 If the workflow fails after pushing the tag, check in the Central Portal whether the version was published before releasing again.

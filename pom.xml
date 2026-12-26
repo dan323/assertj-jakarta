@@ -49,6 +49,8 @@
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- the latest release, shown in the user guides; updated by the release workflow -->
+    <assertj-jakarta.released.version>0.1.0</assertj-jakarta.released.version>
     <assertj.version>3.27.7</assertj.version>
     <bnd.version>7.5.0</bnd.version>
   </properties>

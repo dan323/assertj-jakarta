@@ -22,6 +22,8 @@ jobs:
     permissions:
       # the release plugin pushes the release commits and the tag
       contents: write
+      # to publish the user guides again
+      actions: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,5 +50,17 @@ jobs:
         run: |
           tag=$(git describe --tags --abbrev=0 --match 'v*')
           gh release create "$tag" --verify-tag --generate-notes --title "${tag#v}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Show the new version in the README and the user guides
+        run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v*')
+          version=${tag#v}
+          sed -i "s|<assertj-jakarta.released.version>[^<]*<|<assertj-jakarta.released.version>$version<|" pom.xml
+          sed -i "s|<version>[0-9][^<]*</version>|<version>$version</version>|" README.md
+          git commit -am "Document version $version"
+          git push origin HEAD:main
+          # a push made with the token of the workflow does not start other workflows
+          gh workflow run pages.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
