@@ -23,12 +23,10 @@ import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.withSettings;
 
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.MockMakers;
 
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.Response;
@@ -85,8 +83,7 @@ class ResponseAssert_doesNotHaveHeader_Test {
 
   // the maps of Jersey 4 ignore the case of the names, unlike those of other implementations
   private static Response responseWithCaseSensitiveHeaders(Map<String, String> headers) {
-    // the subclass mock maker does not attach an agent to the JVM
-    Response response = mock(Response.class, withSettings().mockMaker(MockMakers.SUBCLASS));
+    Response response = mock(Response.class);
     when(response.getStringHeaders()).thenReturn(new MultivaluedHashMap<>(headers));
     return response;
   }
