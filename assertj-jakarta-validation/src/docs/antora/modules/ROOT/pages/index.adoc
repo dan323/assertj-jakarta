@@ -11,8 +11,8 @@ AssertJ Jakarta Validation requires Java 17 or higher.
 [[get-assertj-jakarta-validation]]
 == Get AssertJ Jakarta Validation
 
-No release has been published yet, so build the artifact locally with `./mvnw install`.
-Its coordinates are listed in the xref:dependency-metadata.adoc[dependency metadata].
+Releases are published to https://central.sonatype.com/namespace/io.github.dan323[Maven Central].
+Add the module with `test` scope, as below; see also the xref:dependency-metadata.adoc[dependency metadata].
 
 The module does not bring the Jakarta Validation API, so add `jakarta.validation:jakarta.validation-api` and an implementation yourself.
 
