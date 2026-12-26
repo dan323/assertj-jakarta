@@ -19,6 +19,24 @@ assertThat(json).at("/address/city").isString("Paris");
 assertThat(response).hasStatus(Response.Status.OK);
 ```
 
+## Installation
+
+No release has been published yet.
+Releases will be on Maven Central, with a BOM to keep the module versions aligned:
+
+```xml
+<dependency>
+  <groupId>io.github.dan323</groupId>
+  <artifactId>assertj-jakarta-bom</artifactId>
+  <version>${assertj-jakarta.version}</version>
+  <type>pom</type>
+  <scope>import</scope>
+</dependency>
+```
+
+Import it in `dependencyManagement`, then depend on the modules you need with `test` scope.
+See [releasing](RELEASING.md) for how releases are made.
+
 ## Contributing to AssertJ
 
 The goal is to propose these modules to the AssertJ project. They follow its formatter, import order, license header and error message conventions.

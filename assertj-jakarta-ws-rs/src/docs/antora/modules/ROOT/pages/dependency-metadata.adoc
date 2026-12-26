@@ -1,7 +1,24 @@
 = Dependency Metadata
 
-No release has been published yet.
+Releases are published to https://central.sonatype.com/namespace/io.github.dan323[Maven Central] and listed in the xref:release-notes.adoc[release notes].
 
 * *Group ID:* `io.github.dan323`
 * *Artifact ID:* `assertj-jakarta-ws-rs`
 * *Version:* `{assertj-jakarta-version}`
+
+To keep the versions of several AssertJ Jakarta modules aligned, import the BOM and omit the versions of the modules:
+
+[source,xml,subs="attributes+"]
+----
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.dan323</groupId>
+      <artifactId>assertj-jakarta-bom</artifactId>
+      <version>{assertj-jakarta-version}</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+----

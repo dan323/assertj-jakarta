@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>io.github.dan323</groupId>
@@ -9,6 +10,8 @@
 
   <name>AssertJ Jakarta</name>
   <description>AssertJ assertions for Jakarta EE APIs</description>
+  <url>https://github.com/dan323/assertj-jakarta</url>
+  <inceptionYear>2026</inceptionYear>
 
   <licenses>
     <license>
@@ -17,12 +20,32 @@
     </license>
   </licenses>
 
+  <developers>
+    <developer>
+      <id>dan323</id>
+      <name>dan323</name>
+      <url>https://github.com/dan323</url>
+    </developer>
+  </developers>
+
   <modules>
+    <module>assertj-jakarta-bom</module>
     <module>assertj-jakarta-validation</module>
     <module>assertj-jakarta-json</module>
     <module>assertj-jakarta-ws-rs</module>
     <module>assertj-jakarta-tests</module>
   </modules>
+
+  <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
+    <connection>scm:git:https://github.com/dan323/assertj-jakarta.git</connection>
+    <developerConnection>scm:git:https://github.com/dan323/assertj-jakarta.git</developerConnection>
+    <url>https://github.com/dan323/assertj-jakarta</url>
+    <tag>HEAD</tag>
+  </scm>
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/dan323/assertj-jakarta/issues</url>
+  </issueManagement>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
@@ -106,6 +129,38 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-enforcer-plugin</artifactId>
           <version>3.7.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-gpg-plugin</artifactId>
+          <version>3.2.8</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-release-plugin</artifactId>
+          <version>3.3.1</version>
+          <configuration>
+            <autoVersionSubmodules>true</autoVersionSubmodules>
+            <releaseProfiles>publish</releaseProfiles>
+            <tagNameFormat>v@{project.version}</tagNameFormat>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.sonatype.central</groupId>
+          <artifactId>central-publishing-maven-plugin</artifactId>
+          <version>0.12.0</version>
+          <configuration>
+            <autoPublish>true</autoPublish>
+            <waitUntil>published</waitUntil>
+            <!-- maven.deploy.skip is not read by this plugin -->
+            <excludeArtifacts>
+              <artifact>assertj-jakarta-tests</artifact>
+              <artifact>assertj-jakarta-validation-tests</artifact>
+              <artifact>assertj-jakarta-json-tests</artifact>
+              <artifact>assertj-jakarta-ws-rs-tests</artifact>
+              <artifact>assertj-jakarta-osgi-tests</artifact>
+            </excludeArtifacts>
+          </configuration>
         </plugin>
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
@@ -311,6 +366,25 @@ limitations under the License.
                 </goals>
               </execution>
             </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <!-- replaces the deploy of maven-deploy-plugin -->
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <extensions>true</extensions>
           </plugin>
         </plugins>
       </build>
