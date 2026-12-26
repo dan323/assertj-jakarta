@@ -15,8 +15,8 @@ All modules are released together, with the same version, by the [Release workfl
 3. Add the repository secrets. Each command asks for the value or reads it from the pipe, so it does not end up in the shell history:
 
    ```shell
-   gh secret set MAVEN_CENTRAL_USERNAME   # user name of the token
-   gh secret set MAVEN_CENTRAL_TOKEN      # password of the token
+   gh secret set CENTRAL_USERNAME   # user name of the token
+   gh secret set CENTRAL_PASSWORD   # password of the token
    gh secret set GPG_PASSPHRASE
    gpg --armor --export-secret-keys <key id> | gh secret set GPG_PRIVATE_KEY
    ```
