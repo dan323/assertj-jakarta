@@ -27,6 +27,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.dan323.assertj.jakarta.tests.ws.rs.util.CaseSensitiveHeadersResponse;
 import jakarta.ws.rs.core.Response;
 
 class ResponseAssert_hasHeader_Test {
@@ -127,4 +128,19 @@ class ResponseAssert_hasHeader_Test {
     then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The header name should not be null");
   }
 
+  @Test
+  void should_ignore_the_case_of_the_name_whatever_the_implementation() {
+    // GIVEN
+    Response actual = new CaseSensitiveHeadersResponse().header("X-Id", "42");
+    // WHEN/THEN
+    assertThat(actual).hasHeader("x-id").hasHeader("x-ID", "42");
+  }
+
+  @Test
+  void should_find_the_value_among_names_differing_in_case() {
+    // GIVEN
+    Response actual = new CaseSensitiveHeadersResponse().header("X-Id", "42").header("x-id", "7");
+    // WHEN/THEN
+    assertThat(actual).hasHeader("X-ID", "42").hasHeader("X-ID", "7");
+  }
 }

@@ -24,6 +24,7 @@ import static org.assertj.core.util.FailureMessages.actualIsNull;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.dan323.assertj.jakarta.tests.ws.rs.util.CaseSensitiveHeadersResponse;
 import jakarta.ws.rs.core.Response;
 
 class ResponseAssert_doesNotHaveHeader_Test {
@@ -66,4 +67,13 @@ class ResponseAssert_doesNotHaveHeader_Test {
     then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The header name should not be null");
   }
 
+  @Test
+  void should_fail_if_the_name_differs_only_in_case_whatever_the_implementation() {
+    // GIVEN
+    Response actual = new CaseSensitiveHeadersResponse().header("X-Id", "42");
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).doesNotHaveHeader("x-id"));
+    // THEN
+    then(assertionError).hasMessageContaining("x-id");
+  }
 }
