@@ -11,8 +11,8 @@ AssertJ Jakarta RESTful Web Services requires Java 17 or higher.
 [[get-assertj-jakarta-ws-rs]]
 == Get AssertJ Jakarta RESTful Web Services
 
-No release has been published yet, so build the artifact locally with `./mvnw install`.
-Its coordinates are listed in the xref:dependency-metadata.adoc[dependency metadata].
+Releases are published to https://central.sonatype.com/namespace/io.github.dan323[Maven Central].
+Add the module with `test` scope, as below; see also the xref:dependency-metadata.adoc[dependency metadata].
 
 The module does not bring the Jakarta RESTful Web Services API, so add `jakarta.ws.rs:jakarta.ws.rs-api` and an implementation yourself.
 

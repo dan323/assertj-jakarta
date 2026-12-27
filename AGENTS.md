@@ -35,7 +35,7 @@ Follow the [project's contribution guidelines](CONTRIBUTING.md).
 * An assertion that navigates to another assertion object must pass on the description, representation and overriding error message, using `AssertionStates.withStateOf`.
 * An `assertThat` overload takes precedence over the AssertJ one for a supertype, so its return type must keep the assertions of that supertype (`Map`, `List`, `Throwable`).
 * Offer an `InstanceOfAssertFactory` in `InstanceOfAssertFactories` for each new assertion type.
-* A new assertion also needs an entry in the module's user guide (`src/docs/antora`), a code example if it shows something new, and an update of the table in `README.md`.
+* A new assertion also needs an entry in the module's user guide (`src/docs/antora`), and a code example if it shows something new. `README.md` does not list the assertions.
 
 ### Test Architecture (GIVEN/WHEN/THEN)
 * Use `GIVEN`, `WHEN`, and `THEN` steps in tests. Steps can be combined or omitted if a separate step does not improve readability; the `WHEN` step, whether separate or combined, must contain the test target.
