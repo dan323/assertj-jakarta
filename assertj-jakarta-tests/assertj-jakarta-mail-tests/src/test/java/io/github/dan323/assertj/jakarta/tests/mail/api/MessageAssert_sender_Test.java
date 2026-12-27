@@ -16,59 +16,46 @@
 package io.github.dan323.assertj.jakarta.tests.mail.api;
 
 import static io.github.dan323.assertj.jakarta.mail.api.Assertions.assertThat;
-import static io.github.dan323.assertj.jakarta.mail.api.InstanceOfAssertFactories.ADDRESSES;
+import static io.github.dan323.assertj.jakarta.mail.error.ShouldHaveSender.shouldHaveSender;
 import static io.github.dan323.assertj.jakarta.tests.mail.util.AssertionsUtil.expectAssertionError;
 import static io.github.dan323.assertj.jakarta.tests.mail.util.Messages.message;
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
 
-import java.io.UnsupportedEncodingException;
-
 import org.junit.jupiter.api.Test;
 
-import jakarta.mail.Address;
-import jakarta.mail.Message.RecipientType;
+import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
-import jakarta.mail.internet.InternetAddress;
 
-class AddressesAssert_displayNames_Test {
+class MessageAssert_sender_Test {
 
   @Test
   void should_fail_if_actual_is_null() {
     // GIVEN
-    Address[] actual = null;
+    Message actual = null;
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat((Object) actual).asInstanceOf(ADDRESSES).displayNames());
+    var assertionError = expectAssertionError(() -> assertThat(actual).sender());
     // THEN
     then(assertionError).hasMessage(actualIsNull());
   }
 
   @Test
-  void should_navigate_to_the_display_names() throws MessagingException, UnsupportedEncodingException {
+  void should_fail_if_there_is_no_sender() throws MessagingException {
     // GIVEN
     var actual = message();
-    actual.setFrom(new InternetAddress("ada@example.com", "Ada"));
-    // WHEN/THEN
-    assertThat(actual).from().displayNames().containsExactly("Ada");
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).sender());
+    // THEN
+    then(assertionError).hasMessage(shouldHaveSender(actual).create());
   }
 
   @Test
-  void should_skip_addresses_without_a_name() throws MessagingException {
+  void should_navigate_to_the_sender() throws MessagingException {
     // GIVEN
     var actual = message();
-    actual.addRecipients(RecipientType.TO, InternetAddress.parse("ada@example.com, grace@example.com"));
+    actual.setHeader("Sender", "Ada <ada@example.com>");
     // WHEN/THEN
-    assertThat(actual).recipients(RecipientType.TO).displayNames().isEmpty();
-  }
-
-  @Test
-  void should_keep_the_names_after_filtering() throws MessagingException, UnsupportedEncodingException {
-    // GIVEN
-    var actual = message();
-    actual.setFrom(new InternetAddress("ada@example.com", "Ada"));
-    // WHEN/THEN
-    assertThat(actual).from().filteredOn(address -> address.startsWith("ada")).displayNames().containsExactly("Ada");
+    assertThat(actual).sender().hasEmail("ada@example.com").hasPersonal("Ada");
   }
 
 }

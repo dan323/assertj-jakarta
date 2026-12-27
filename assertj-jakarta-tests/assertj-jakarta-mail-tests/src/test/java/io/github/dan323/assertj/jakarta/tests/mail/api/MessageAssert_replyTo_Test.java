@@ -45,7 +45,7 @@ class MessageAssert_replyTo_Test {
     var actual = message();
     actual.setFrom(new InternetAddress("ada@example.com"));
     // WHEN/THEN
-    assertThat(actual).replyTo().containsExactly("ada@example.com");
+    assertThat(actual).replyTo().emails().containsExactly("ada@example.com");
   }
 
   @Test

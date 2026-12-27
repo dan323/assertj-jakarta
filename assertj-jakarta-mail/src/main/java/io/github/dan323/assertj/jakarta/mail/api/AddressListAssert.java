@@ -21,45 +21,30 @@ import static io.github.dan323.assertj.jakarta.mail.error.ShouldContainOnlyAddre
 import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.assertj.core.api.AbstractListAssert;
 import org.assertj.core.api.ListAssert;
-import org.assertj.core.api.ObjectAssert;
 
 import jakarta.mail.Address;
-import jakarta.mail.internet.InternetAddress;
 
-/// Assertions for email addresses, including all the assertions available for a [List] of them.
-///
-/// The elements are the email addresses, without the display names, so that the [List] assertions such as `contains`
-/// compare them exactly. [#containsAddresses(String...)] and [#containsOnlyAddresses(String...)] ignore the case.
+/// Assertions for a list of [Address]es, including all the assertions available for a [List].
+/// The assertions on a single element, such as [#first()], are [AddressAssert]s.
 ///
 /// To create an instance of this class, navigate to it from a [MessageAssert], or use
 /// [InstanceOfAssertFactories#ADDRESSES].
 ///
 /// @author dan323
-public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? extends String>, String, ObjectAssert<String>> {
-
-  private final Map<String, String> displayNames;
+public class AddressListAssert extends AbstractListAssert<AddressListAssert, List<? extends Address>, Address, AddressAssert> {
 
   /// Creates a new assertion for the given addresses.
   ///
-  /// @param addresses the actual addresses
-  protected AddressesAssert(final Address[] addresses) {
-    this(addresses == null ? null : emails(addresses), displayNamesOf(addresses));
-  }
-
-  private AddressesAssert(final List<String> emails, final Map<String, String> displayNames) {
-    super(emails, AddressesAssert.class);
-    this.displayNames = displayNames;
+  /// @param actual the actual value
+  protected AddressListAssert(final List<? extends Address> actual) {
+    super(actual, AddressListAssert.class);
   }
 
   /// Verifies that the actual addresses contain the given ones, ignoring the case.
@@ -82,13 +67,13 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
   /// @throws NullPointerException if an address is `null`.
   /// @throws AssertionError if the actual value is `null`.
   /// @throws AssertionError if one of the given addresses is missing.
-  public AddressesAssert containsAddresses(String... addresses) {
+  public AddressListAssert containsAddresses(String... addresses) {
     isNotNull();
     List<String> expected = validated(addresses);
-    Set<String> present = actual.stream().map(AddressesAssert::normalized).collect(Collectors.toSet());
-    List<String> missing = expected.stream().filter(address -> !present.contains(normalized(address))).toList();
+    Set<String> present = emailsOf(actual).stream().map(AddressAssert::normalized).collect(Collectors.toSet());
+    List<String> missing = expected.stream().filter(address -> !present.contains(AddressAssert.normalized(address))).toList();
     if (!missing.isEmpty()) {
-      throw assertionError(shouldContainAddresses(List.copyOf(actual), expected, missing));
+      throw assertionError(shouldContainAddresses(emailsOf(actual), expected, missing));
     }
     return myself;
   }
@@ -113,16 +98,16 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
   /// @throws NullPointerException if an address is `null`.
   /// @throws AssertionError if the actual value is `null`.
   /// @throws AssertionError if the actual addresses are not exactly the given ones.
-  public AddressesAssert containsOnlyAddresses(String... addresses) {
+  public AddressListAssert containsOnlyAddresses(String... addresses) {
     isNotNull();
     List<String> expected = validated(addresses);
-    if (!sameAddresses(actual, expected)) {
-      throw assertionError(shouldContainOnlyAddresses(List.copyOf(actual), expected));
+    if (!sameAddresses(emailsOf(actual), expected)) {
+      throw assertionError(shouldContainOnlyAddresses(emailsOf(actual), expected));
     }
     return myself;
   }
 
-  /// Returns assertions on the display names of the addresses which have one.
+  /// Returns assertions on the email addresses.
   ///
   /// Example:
   ///
@@ -131,18 +116,52 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
   /// message.setFrom(new InternetAddress("ada@example.com", "Ada"));
   ///
   /// // this assertion succeeds
-  /// assertThat(message).from().displayNames().containsExactly("Ada");
+  /// assertThat(message).from().emails().containsExactly("ada@example.com");
   ///
   /// // this assertion fails
-  /// assertThat(message).from().displayNames().contains("Grace");
+  /// assertThat(message).from().emails().contains("grace@example.com");
   /// ```
   ///
-  /// @return a new assertion object for the display names.
+  /// @return a new assertion object for the email addresses.
   /// @throws AssertionError if the actual value is `null`.
-  public ListAssert<String> displayNames() {
+  public ListAssert<String> emails() {
     isNotNull();
-    List<String> names = new ArrayList<>(actual.stream().map(displayNames::get).filter(Objects::nonNull).toList());
-    return withStateOf(info, new ListAssert<>(names));
+    return withStateOf(info, new ListAssert<>(new ArrayList<>(emailsOf(actual))));
+  }
+
+  /// Returns assertions on the personal names of the addresses which have one.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Message message = new MimeMessage(session);
+  /// message.setFrom(new InternetAddress("ada@example.com", "Ada"));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(message).from().personals().containsExactly("Ada");
+  ///
+  /// // this assertion fails
+  /// assertThat(message).from().personals().contains("Grace");
+  /// ```
+  ///
+  /// @return a new assertion object for the personal names.
+  /// @throws AssertionError if the actual value is `null`.
+  public ListAssert<String> personals() {
+    isNotNull();
+    List<String> personals = new ArrayList<>(actual.stream().map(AddressAssert::personalOf).filter(Objects::nonNull).toList());
+    return withStateOf(info, new ListAssert<>(personals));
+  }
+
+  @Override
+  protected AddressAssert toAssert(Address value, String description) {
+    return new AddressAssert(value).as(description);
+  }
+
+  @Override
+  protected AddressListAssert newAbstractIterableAssert(Iterable<? extends Address> iterable) {
+    List<Address> addresses = new ArrayList<>();
+    iterable.forEach(addresses::add);
+    return new AddressListAssert(addresses);
   }
 
   // the comparison of addresses, shared with MessageAssert
@@ -155,48 +174,16 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
     return List.of(addresses);
   }
 
-  static String email(Address address) {
-    return address instanceof InternetAddress internet ? internet.getAddress() : address.toString();
+  static List<String> emailsOf(List<? extends Address> addresses) {
+    return addresses.stream().map(AddressAssert::emailOf).toList();
   }
 
-  static List<String> emails(Address[] addresses) {
-    return addresses == null ? List.of() : Arrays.stream(addresses).map(AddressesAssert::email).toList();
-  }
-
-  static String normalized(String address) {
-    return address.toLowerCase(Locale.ROOT);
-  }
-
-  static boolean sameAddresses(List<? extends String> actual, List<String> expected) {
+  static boolean sameAddresses(List<String> actual, List<String> expected) {
     return sorted(actual).equals(sorted(expected));
   }
 
-  private static List<String> sorted(List<? extends String> addresses) {
-    return addresses.stream().map(AddressesAssert::normalized).sorted().toList();
-  }
-
-  @Override
-  protected ObjectAssert<String> toAssert(String value, String description) {
-    return new ObjectAssert<>(value).as(description);
-  }
-
-  @Override
-  protected AddressesAssert newAbstractIterableAssert(Iterable<? extends String> iterable) {
-    List<String> emails = new ArrayList<>();
-    iterable.forEach(emails::add);
-    return new AddressesAssert(emails, displayNames);
-  }
-
-  private static Map<String, String> displayNamesOf(Address[] addresses) {
-    Map<String, String> names = new HashMap<>();
-    if (addresses != null) {
-      for (Address address : addresses) {
-        if (address instanceof InternetAddress internet && internet.getPersonal() != null) {
-          names.putIfAbsent(internet.getAddress(), internet.getPersonal());
-        }
-      }
-    }
-    return names;
+  private static List<String> sorted(List<String> addresses) {
+    return addresses.stream().map(AddressAssert::normalized).sorted().toList();
   }
 
 }

@@ -15,7 +15,9 @@
  */
 package io.github.dan323.assertj.jakarta.mail.api;
 
+import jakarta.mail.Address;
 import jakarta.mail.Message;
+import jakarta.mail.Part;
 
 /// The entry point for all Jakarta Mail assertions.
 ///
@@ -28,6 +30,22 @@ public class Assertions implements InstanceOfAssertFactories {
   /// @return the created assertion
   public static MessageAssert assertThat(final Message actual) {
     return new MessageAssert(actual);
+  }
+
+  /// Creates an assertion for the given [Address].
+  ///
+  /// @param actual the actual value
+  /// @return the created assertion
+  public static AddressAssert assertThat(final Address actual) {
+    return new AddressAssert(actual);
+  }
+
+  /// Creates an assertion for the given [Part].
+  ///
+  /// @param actual the actual value
+  /// @return the created assertion
+  public static PartAssert assertThat(final Part actual) {
+    return new PartAssert(actual);
   }
 
   /// protected to avoid direct instantiation but allowing subclassing.

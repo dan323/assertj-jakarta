@@ -39,15 +39,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractInstantAssert;
 import org.assertj.core.api.AbstractStringAssert;
 import org.assertj.core.api.ListAssert;
 
-import jakarta.activation.MimeType;
-import jakarta.activation.MimeTypeParseException;
 import jakarta.mail.Address;
 import jakarta.mail.Flags;
 import jakarta.mail.Message;
@@ -98,7 +95,7 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   public MessageAssert hasSubject(String expected) {
     isNotNull();
     requireNonNull(expected, "The expected subject should not be null");
-    String subject = read(actual::getSubject);
+    String subject = PartAssert.read(actual::getSubject);
     if (!expected.equals(subject)) {
       throw assertionError(shouldHaveSubject(actual, expected, subject));
     }
@@ -127,9 +124,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] is not from exactly the given addresses.
   public MessageAssert hasFrom(String... addresses) {
     isNotNull();
-    List<String> expected = AddressesAssert.validated(addresses);
-    List<String> from = AddressesAssert.emails(read(actual::getFrom));
-    if (!AddressesAssert.sameAddresses(from, expected)) {
+    List<String> expected = AddressListAssert.validated(addresses);
+    List<String> from = emails(PartAssert.read(actual::getFrom));
+    if (!AddressListAssert.sameAddresses(from, expected)) {
       throw assertionError(shouldHaveFrom(actual, expected, from));
     }
     return myself;
@@ -160,9 +157,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   public MessageAssert hasRecipients(Message.RecipientType type, String... addresses) {
     isNotNull();
     requireNonNull(type, "The recipient type should not be null");
-    List<String> expected = AddressesAssert.validated(addresses);
-    List<String> recipients = AddressesAssert.emails(read(() -> actual.getRecipients(type)));
-    if (!AddressesAssert.sameAddresses(recipients, expected)) {
+    List<String> expected = AddressListAssert.validated(addresses);
+    List<String> recipients = emails(PartAssert.read(() -> actual.getRecipients(type)));
+    if (!AddressListAssert.sameAddresses(recipients, expected)) {
       throw assertionError(shouldHaveRecipients(actual, type, expected, recipients));
     }
     return myself;
@@ -191,7 +188,8 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] has no text content.
   public AbstractStringAssert<?> textContent() {
     isNotNull();
-    String text = read(() -> findText(actual, "text/plain")).orElseThrow(() -> assertionError(shouldHaveTextContent(actual)));
+    String text = PartAssert.read(() -> PartAssert.findText(actual, "text/plain"))
+                            .orElseThrow(() -> assertionError(shouldHaveTextContent(actual)));
     return withStateOf(info, org.assertj.core.api.Assertions.assertThat(text));
   }
 
@@ -215,7 +213,7 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] has a subject.
   public MessageAssert hasNoSubject() {
     isNotNull();
-    String subject = read(actual::getSubject);
+    String subject = PartAssert.read(actual::getSubject);
     if (subject != null) {
       throw assertionError(shouldHaveNoSubject(actual, subject));
     }
@@ -242,7 +240,7 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] has no subject.
   public AbstractStringAssert<?> subject() {
     isNotNull();
-    String subject = read(actual::getSubject);
+    String subject = PartAssert.read(actual::getSubject);
     if (subject == null) {
       throw assertionError(shouldHaveSubject(actual));
     }
@@ -272,11 +270,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   public MessageAssert hasSender(String address) {
     isNotNull();
     requireNonNull(address, "The expected address should not be null");
-    String sender = read(() -> {
-      String[] values = actual.getHeader("Sender");
-      return values == null ? null : AddressesAssert.email(InternetAddress.parseHeader(values[0], false)[0]);
-    });
-    if (sender == null || !AddressesAssert.normalized(sender).equals(AddressesAssert.normalized(address))) {
+    Address found = PartAssert.read(this::senderAddress);
+    String sender = found == null ? null : AddressAssert.emailOf(found);
+    if (sender == null || !AddressAssert.normalized(sender).equals(AddressAssert.normalized(address))) {
       throw assertionError(shouldHaveSender(actual, address, sender));
     }
     return myself;
@@ -305,9 +301,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the replies do not go to exactly the given addresses.
   public MessageAssert hasReplyTo(String... addresses) {
     isNotNull();
-    List<String> expected = AddressesAssert.validated(addresses);
-    List<String> found = AddressesAssert.emails(read(actual::getReplyTo));
-    if (!AddressesAssert.sameAddresses(found, expected)) {
+    List<String> expected = AddressListAssert.validated(addresses);
+    List<String> found = emails(PartAssert.read(actual::getReplyTo));
+    if (!AddressListAssert.sameAddresses(found, expected)) {
       throw assertionError(shouldHaveReplyTo(actual, expected, found));
     }
     return myself;
@@ -402,10 +398,10 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   ///
   /// @return a new assertion object.
   /// @throws AssertionError if the actual [Message] is `null`.
-  public AddressesAssert from() {
+  public AddressListAssert from() {
     isNotNull();
-    Address[] addresses = read(actual::getFrom);
-    return withStateOf(info, new AddressesAssert(addresses == null ? new Address[0] : addresses));
+    Address[] addresses = PartAssert.read(actual::getFrom);
+    return withStateOf(info, new AddressListAssert(addresses == null ? List.of() : List.of(addresses)));
   }
 
   /// Returns assertions on the recipients of the given type.
@@ -427,11 +423,11 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @return a new assertion object.
   /// @throws AssertionError if the actual [Message] is `null`.
   /// @throws NullPointerException if the type is `null`.
-  public AddressesAssert recipients(Message.RecipientType type) {
+  public AddressListAssert recipients(Message.RecipientType type) {
     isNotNull();
     requireNonNull(type, "The recipient type should not be null");
-    Address[] addresses = read(() -> actual.getRecipients(type));
-    return withStateOf(info, new AddressesAssert(addresses == null ? new Address[0] : addresses));
+    Address[] addresses = PartAssert.read(() -> actual.getRecipients(type));
+    return withStateOf(info, new AddressListAssert(addresses == null ? List.of() : List.of(addresses)));
   }
 
   /// Returns assertions on the recipients of all types.
@@ -451,10 +447,10 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   ///
   /// @return a new assertion object.
   /// @throws AssertionError if the actual [Message] is `null`.
-  public AddressesAssert allRecipients() {
+  public AddressListAssert allRecipients() {
     isNotNull();
-    Address[] addresses = read(actual::getAllRecipients);
-    return withStateOf(info, new AddressesAssert(addresses == null ? new Address[0] : addresses));
+    Address[] addresses = PartAssert.read(actual::getAllRecipients);
+    return withStateOf(info, new AddressListAssert(addresses == null ? List.of() : List.of(addresses)));
   }
 
   /// Returns assertions on the addresses the replies go to, which are the authors without a `Reply-To` header.
@@ -474,10 +470,10 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   ///
   /// @return a new assertion object.
   /// @throws AssertionError if the actual [Message] is `null`.
-  public AddressesAssert replyTo() {
+  public AddressListAssert replyTo() {
     isNotNull();
-    Address[] addresses = read(actual::getReplyTo);
-    return withStateOf(info, new AddressesAssert(addresses == null ? new Address[0] : addresses));
+    Address[] addresses = PartAssert.read(actual::getReplyTo);
+    return withStateOf(info, new AddressListAssert(addresses == null ? List.of() : List.of(addresses)));
   }
 
   /// Verifies that the actual [Message] has the given MIME type, ignoring parameters such as `charset`.
@@ -503,8 +499,8 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   public MessageAssert hasContentType(String mimeType) {
     isNotNull();
     requireNonNull(mimeType, "The expected content type should not be null");
-    String contentType = read(() -> actual.getDataHandler().getContentType());
-    if (!hasType(contentType, mimeType)) {
+    String contentType = PartAssert.read(() -> actual.getDataHandler().getContentType());
+    if (!PartAssert.hasType(contentType, mimeType)) {
       throw assertionError(shouldHaveContentType(actual, mimeType, contentType));
     }
     return myself;
@@ -531,7 +527,8 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] has no HTML content.
   public AbstractStringAssert<?> htmlContent() {
     isNotNull();
-    String html = read(() -> findText(actual, "text/html")).orElseThrow(() -> assertionError(shouldHaveHtmlContent(actual)));
+    String html = PartAssert.read(() -> PartAssert.findText(actual, "text/html"))
+                            .orElseThrow(() -> assertionError(shouldHaveHtmlContent(actual)));
     return withStateOf(info, org.assertj.core.api.Assertions.assertThat(html));
   }
 
@@ -560,7 +557,7 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   public MessageAssert hasAttachment(String fileName) {
     isNotNull();
     requireNonNull(fileName, "The expected file name should not be null");
-    List<String> names = names(read(() -> attachments(actual)));
+    List<String> names = names(PartAssert.read(() -> PartAssert.attachments(actual)));
     if (!names.contains(fileName)) {
       throw assertionError(shouldHaveAttachment(actual, fileName, names));
     }
@@ -587,7 +584,7 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] has an attachment.
   public MessageAssert hasNoAttachments() {
     isNotNull();
-    List<Part> attachments = read(() -> attachments(actual));
+    List<Part> attachments = PartAssert.read(() -> PartAssert.attachments(actual));
     if (!attachments.isEmpty()) {
       throw assertionError(shouldHaveNoAttachments(actual, names(attachments)));
     }
@@ -615,7 +612,7 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] is `null`.
   public ListAssert<String> attachmentNames() {
     isNotNull();
-    List<String> names = new ArrayList<>(names(read(() -> attachments(actual))));
+    List<String> names = new ArrayList<>(names(PartAssert.read(() -> PartAssert.attachments(actual))));
     return withStateOf(info, new ListAssert<>(names));
   }
 
@@ -761,7 +758,7 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] has no sent date.
   public AbstractInstantAssert<?> sentDate() {
     isNotNull();
-    Date date = read(actual::getSentDate);
+    Date date = PartAssert.read(actual::getSentDate);
     if (date == null) {
       throw assertionError(shouldHaveSentDate(actual));
     }
@@ -791,57 +788,113 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   public MessageAssert hasFlag(Flags.Flag flag) {
     isNotNull();
     requireNonNull(flag, "The expected flag should not be null");
-    if (!read(() -> actual.isSet(flag))) {
+    if (!PartAssert.read(() -> actual.isSet(flag))) {
       throw assertionError(shouldHaveFlag(actual, flag));
     }
     return myself;
   }
 
-  private static Optional<String> findText(Part part, String mimeType) throws MessagingException, IOException {
-    // the Content-Type header of a message being written is only set when it is saved, unlike the type of its data
-    String type = part.getDataHandler().getContentType();
-    if (hasType(type, "multipart/*") && part.getContent() instanceof Multipart multipart) {
-      for (int i = 0; i < multipart.getCount(); i++) {
-        Part child = multipart.getBodyPart(i);
-        if (!isAttachment(child)) {
-          Optional<String> text = findText(child, mimeType);
-          if (text.isPresent()) {
-            return text;
-          }
-        }
-      }
-    } else if (hasType(type, mimeType) && part.getContent() instanceof String text) {
-      return Optional.of(text);
+  /// Returns assertions on the address of the `Sender` header.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Message message = new MimeMessage(session);
+  /// message.setHeader("Sender", "ada@example.com");
+  ///
+  /// // this assertion succeeds
+  /// assertThat(message).sender().hasEmail("ada@example.com");
+  ///
+  /// // this assertion fails
+  /// assertThat(message).sender().hasEmail("grace@example.com");
+  /// ```
+  ///
+  /// @return a new assertion object.
+  /// @throws AssertionError if the actual [Message] is `null`.
+  /// @throws AssertionError if the actual [Message] has no sender.
+  public AddressAssert sender() {
+    isNotNull();
+    Address sender = PartAssert.read(this::senderAddress);
+    if (sender == null) {
+      throw assertionError(shouldHaveSender(actual));
     }
-    return Optional.empty();
+    return withStateOf(info, new AddressAssert(sender));
   }
 
-  private static boolean isAttachment(Part part) throws MessagingException {
-    return Part.ATTACHMENT.equalsIgnoreCase(part.getDisposition());
+  /// Returns assertions on the attachments, searching nested multiparts.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Message message = new MimeMessage(session);
+  /// var part = new MimeBodyPart();
+  /// part.attachFile("report.pdf");
+  /// message.setContent(new MimeMultipart(part));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(message).attachments().hasSize(1).first().hasFileName("report.pdf");
+  ///
+  /// // this assertion fails
+  /// assertThat(message).attachments().isEmpty();
+  /// ```
+  ///
+  /// @return a new assertion object.
+  /// @throws AssertionError if the actual [Message] is `null`.
+  public PartListAssert attachments() {
+    isNotNull();
+    return withStateOf(info, new PartListAssert(PartAssert.read(() -> PartAssert.attachments(actual))));
   }
 
-  private static List<Part> attachments(Part part) throws MessagingException, IOException {
-    if (isAttachment(part)) {
-      return List.of(part);
+  /// Returns assertions on the body parts of a multipart [Message], without the parts nested in them.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Message message = new MimeMessage(session);
+  /// var part = new MimeBodyPart();
+  /// part.setText("Hello");
+  /// message.setContent(new MimeMultipart(part));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(message).parts().hasSize(1).first().textContent().isEqualTo("Hello");
+  ///
+  /// // this assertion fails
+  /// assertThat(message).parts().isEmpty();
+  /// ```
+  ///
+  /// @return a new assertion object.
+  /// @throws AssertionError if the actual [Message] is `null`.
+  /// @throws AssertionError if the actual [Message] is not a multipart one.
+  public PartListAssert parts() {
+    isNotNull();
+    Object content = PartAssert.read(() -> PartAssert.hasType(actual.getDataHandler().getContentType(), "multipart/*")
+        ? actual.getContent()
+        : null);
+    if (!(content instanceof Multipart multipart)) {
+      String contentType = PartAssert.read(() -> actual.getDataHandler().getContentType());
+      throw assertionError(shouldHaveContentType(actual, "multipart/*", contentType));
     }
-    List<Part> attachments = new ArrayList<>();
-    if (hasType(part.getDataHandler().getContentType(), "multipart/*") && part.getContent() instanceof Multipart multipart) {
-      for (int i = 0; i < multipart.getCount(); i++) {
-        attachments.addAll(attachments(multipart.getBodyPart(i)));
-      }
-    }
-    return attachments;
+    return withStateOf(info, new PartListAssert(PartAssert.read(() -> PartAssert.bodyParts(multipart))));
+  }
+
+  private Address senderAddress() throws MessagingException {
+    String[] values = actual.getHeader("Sender");
+    return values == null ? null : InternetAddress.parseHeader(values[0], false)[0];
+  }
+
+  private static List<String> emails(Address[] addresses) {
+    return addresses == null ? List.of() : AddressListAssert.emailsOf(List.of(addresses));
   }
 
   private List<String> names(List<Part> parts) {
     return parts.stream()
-                .map(part -> read(() -> part.getFileName() == null ? null : MimeUtility.decodeText(part.getFileName())))
+                .map(part -> PartAssert.read(() -> PartAssert.fileNameOf(part)))
                 .filter(Objects::nonNull)
                 .toList();
   }
 
   private List<String> headerValues(String name) {
-    return read(() -> {
+    return PartAssert.read(() -> {
       String[] values = actual.getHeader(name);
       List<String> decoded = new ArrayList<>();
       if (values != null) {
@@ -851,29 +904,6 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
       }
       return decoded;
     });
-  }
-
-  private static boolean hasType(String contentType, String expected) {
-    try {
-      return new MimeType(contentType).match(expected);
-    } catch (MimeTypeParseException e) {
-      return false;
-    }
-  }
-
-  private static <T> T read(MessageReader<T> reader) {
-    try {
-      return reader.read();
-    } catch (MessagingException e) {
-      throw new IllegalStateException("Could not read the message", e);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Could not read the message", e);
-    }
-  }
-
-  @FunctionalInterface
-  private interface MessageReader<T> {
-    T read() throws MessagingException, IOException;
   }
 
 }

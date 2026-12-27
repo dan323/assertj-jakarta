@@ -35,6 +35,14 @@ public final class ShouldHaveSender extends BasicErrorMessageFactory {
     return new ShouldHaveSender("%nExpecting message:%n  %s%nto have sender:%n  %s%nbut had:%n  %s", actual, expected, sender);
   }
 
+  /// Creates a new [ShouldHaveSender].
+  ///
+  /// @param actual the actual
+  /// @return the created error message factory
+  public static ErrorMessageFactory shouldHaveSender(final Message actual) {
+    return new ShouldHaveSender("%nExpecting message:%n  %s%nto have a sender", actual);
+  }
+
   private ShouldHaveSender(final String format, final Object... arguments) {
     super(format, arguments);
   }

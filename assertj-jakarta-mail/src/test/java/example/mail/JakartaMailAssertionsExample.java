@@ -69,8 +69,12 @@ class JakartaMailAssertionsExample {
                        .hasReplyTo("ada@example.com");
     assertThat(message).from()
                        .containsOnlyAddresses("Ada@example.com")
-                       .displayNames().containsExactly("Ada");
+                       .personals().containsExactly("Ada");
     assertThat(message).allRecipients().hasSize(1);
+    assertThat(message).from()
+                       .first()
+                       .hasPersonal("Ada")
+                       .email().endsWith("@example.com");
     // end::addresses[]
   }
 
@@ -102,6 +106,10 @@ class JakartaMailAssertionsExample {
 
     assertThat(message).hasAttachment("report.txt");
     assertThat(message).attachmentNames().containsExactly("report.txt");
+    assertThat(message).attachments()
+                       .first()
+                       .hasContentType("text/plain")
+                       .fileName().endsWith(".txt");
     // end::attachments[]
   }
 

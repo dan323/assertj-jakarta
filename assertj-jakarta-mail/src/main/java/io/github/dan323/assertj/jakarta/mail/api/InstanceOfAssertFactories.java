@@ -15,10 +15,14 @@
  */
 package io.github.dan323.assertj.jakarta.mail.api;
 
+import java.util.Arrays;
+
 import org.assertj.core.api.InstanceOfAssertFactory;
 
 import jakarta.mail.Address;
 import jakarta.mail.Message;
+import jakarta.mail.Multipart;
+import jakarta.mail.Part;
 
 /// [InstanceOfAssertFactory] instances for Jakarta Mail types.
 ///
@@ -30,8 +34,23 @@ public interface InstanceOfAssertFactories {
   InstanceOfAssertFactory<Message, MessageAssert> MESSAGE = new InstanceOfAssertFactory<>(Message.class,
                                                                                           Assertions::assertThat);
 
+  /// [InstanceOfAssertFactory] for an [Address].
+  InstanceOfAssertFactory<Address, AddressAssert> ADDRESS = new InstanceOfAssertFactory<>(Address.class,
+                                                                                          Assertions::assertThat);
+
   /// [InstanceOfAssertFactory] for an array of [Address]es, such as the one returned by [Message#getFrom()].
-  InstanceOfAssertFactory<Address[], AddressesAssert> ADDRESSES = new InstanceOfAssertFactory<>(Address[].class,
-                                                                                                AddressesAssert::new);
+  InstanceOfAssertFactory<Address[], AddressListAssert> ADDRESSES = new InstanceOfAssertFactory<>(Address[].class,
+                                                                                                  addresses -> new AddressListAssert(addresses == null
+                                                                                                      ? null
+                                                                                                      : Arrays.asList(addresses)));
+
+  /// [InstanceOfAssertFactory] for a [Part].
+  InstanceOfAssertFactory<Part, PartAssert> PART = new InstanceOfAssertFactory<>(Part.class, Assertions::assertThat);
+
+  /// [InstanceOfAssertFactory] for the body parts of a [Multipart].
+  InstanceOfAssertFactory<Multipart, PartListAssert> PARTS = new InstanceOfAssertFactory<>(Multipart.class,
+                                                                                           multipart -> new PartListAssert(multipart == null
+                                                                                               ? null
+                                                                                               : PartAssert.read(() -> PartAssert.bodyParts(multipart))));
 
 }

@@ -18,9 +18,9 @@ package io.github.dan323.assertj.jakarta.mail.error;
 import org.assertj.core.error.BasicErrorMessageFactory;
 import org.assertj.core.error.ErrorMessageFactory;
 
-import jakarta.mail.Message;
+import jakarta.mail.Part;
 
-/// Creates an error message indicating that a message should have a given content type.
+/// Creates an error message indicating that a message or a part should have a given content type.
 ///
 /// @author dan323
 public final class ShouldHaveContentType extends BasicErrorMessageFactory {
@@ -31,8 +31,8 @@ public final class ShouldHaveContentType extends BasicErrorMessageFactory {
   /// @param expected the expected
   /// @param contentType the content type
   /// @return the created error message factory
-  public static ErrorMessageFactory shouldHaveContentType(final Message actual, final String expected, final String contentType) {
-    return new ShouldHaveContentType("%nExpecting message:%n  %s%nto have content type:%n  %s%nbut had:%n  %s", actual, expected,
+  public static ErrorMessageFactory shouldHaveContentType(final Part actual, final String expected, final String contentType) {
+    return new ShouldHaveContentType("%nExpecting:%n  %s%nto have content type:%n  %s%nbut had:%n  %s", actual, expected,
                                      contentType);
   }
 

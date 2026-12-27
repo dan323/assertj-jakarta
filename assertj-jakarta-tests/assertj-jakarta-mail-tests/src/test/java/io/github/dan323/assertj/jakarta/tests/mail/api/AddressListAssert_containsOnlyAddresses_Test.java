@@ -17,7 +17,7 @@ package io.github.dan323.assertj.jakarta.tests.mail.api;
 
 import static io.github.dan323.assertj.jakarta.mail.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.mail.api.InstanceOfAssertFactories.ADDRESSES;
-import static io.github.dan323.assertj.jakarta.mail.error.ShouldContainAddresses.shouldContainAddresses;
+import static io.github.dan323.assertj.jakarta.mail.error.ShouldContainOnlyAddresses.shouldContainOnlyAddresses;
 import static io.github.dan323.assertj.jakarta.tests.mail.util.AssertionsUtil.expectAssertionError;
 import static io.github.dan323.assertj.jakarta.tests.mail.util.Messages.message;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,7 +34,7 @@ import jakarta.mail.Message.RecipientType;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 
-class AddressesAssert_containsAddresses_Test {
+class AddressListAssert_containsOnlyAddresses_Test {
 
   @Test
   void should_fail_if_actual_is_null() {
@@ -42,42 +42,41 @@ class AddressesAssert_containsAddresses_Test {
     Address[] actual = null;
     // WHEN
     var assertionError = expectAssertionError(() -> assertThat((Object) actual).asInstanceOf(ADDRESSES)
-                                                                               .containsAddresses("ada@example.com"));
+                                                                               .containsOnlyAddresses("ada@example.com"));
     // THEN
     then(assertionError).hasMessage(actualIsNull());
   }
 
   @Test
-  void should_fail_if_an_address_is_missing() throws MessagingException {
+  void should_fail_if_there_are_other_addresses() throws MessagingException {
     // GIVEN
     var actual = message();
     actual.addRecipients(RecipientType.TO, InternetAddress.parse("ada@example.com, grace@example.com"));
     // WHEN
     var assertionError = expectAssertionError(() -> assertThat(actual).recipients(RecipientType.TO)
-                                                                      .containsAddresses("ada@example.com", "alan@example.com"));
+                                                                      .containsOnlyAddresses("ada@example.com"));
     // THEN
-    then(assertionError).hasMessage(shouldContainAddresses(List.of("ada@example.com", "grace@example.com"),
-                                                           List.of("ada@example.com", "alan@example.com"),
-                                                           List.of("alan@example.com")).create());
+    then(assertionError).hasMessage(shouldContainOnlyAddresses(List.of("ada@example.com", "grace@example.com"),
+                                                               List.of("ada@example.com")).create());
   }
 
   @Test
-  void should_fail_if_an_address_is_null() {
+  void should_fail_if_addresses_are_null() {
     // GIVEN
     var actual = message();
     // WHEN
-    var thrown = catchThrowable(() -> assertThat(actual).recipients(RecipientType.TO).containsAddresses((String) null));
+    var thrown = catchThrowable(() -> assertThat(actual).recipients(RecipientType.TO).containsOnlyAddresses((String[]) null));
     // THEN
-    then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The expected addresses should not contain null");
+    then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The expected addresses should not be null");
   }
 
   @Test
-  void should_pass_ignoring_the_case() throws MessagingException {
+  void should_pass_whatever_the_order_and_the_case() throws MessagingException {
     // GIVEN
     var actual = message();
     actual.addRecipients(RecipientType.TO, InternetAddress.parse("ada@example.com, grace@example.com"));
     // WHEN/THEN
-    assertThat(actual).recipients(RecipientType.TO).containsAddresses("Grace@Example.com");
+    assertThat(actual).recipients(RecipientType.TO).containsOnlyAddresses("GRACE@example.com", "ada@example.com");
   }
 
 }

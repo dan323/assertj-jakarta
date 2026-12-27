@@ -47,7 +47,7 @@ class MessageAssert_allRecipients_Test {
     actual.addRecipients(RecipientType.TO, InternetAddress.parse("ada@example.com"));
     actual.addRecipients(RecipientType.CC, InternetAddress.parse("grace@example.com"));
     // WHEN/THEN
-    assertThat(actual).allRecipients().containsExactly("ada@example.com", "grace@example.com");
+    assertThat(actual).allRecipients().emails().containsExactly("ada@example.com", "grace@example.com");
   }
 
   @Test

@@ -61,6 +61,9 @@ include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=messag
 
 |{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#replyTo()[`replyTo`]
 |Navigates to the addresses the replies go to.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#sender()[`sender`]
+|Navigates to the sender.
 |===
 
 The expected lists must be complete, in any order.
@@ -108,6 +111,12 @@ include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=conten
 
 |{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#attachmentNames()[`attachmentNames`]
 |Navigates to the file names of the attachments.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#attachments()[`attachments`]
+|Navigates to the attachments.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#parts()[`parts`]
+|Navigates to the body parts of a multipart message.
 |===
 
 An attachment is a part with the `attachment` disposition.
@@ -154,22 +163,73 @@ include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=header
 |Verifies that a system flag is set.
 |===
 
-== Addresses
+== Address
 
-`from()`, `recipients(type)`, `allRecipients()` and `replyTo()` offer all the `List` assertions on the email addresses, and:
+`sender()` navigates to an address, and `assertThat` accepts one.
 
 [%autowidth]
 |===
 |Assertion |Description
 
-|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressesAssert.html#containsAddresses(java.lang.String\...)[`containsAddresses`]
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressAssert.html#hasEmail(java.lang.String)[`hasEmail`]
+|Verifies the email address, ignoring the case.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressAssert.html#hasPersonal(java.lang.String)[`hasPersonal`]
+|Verifies the personal name.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressAssert.html#hasNoPersonal()[`hasNoPersonal`]
+|Verifies that there is no personal name.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressAssert.html#email()[`email`]
+|Navigates to the email address.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressAssert.html#personal()[`personal`]
+|Navigates to the personal name.
+|===
+
+== Address lists
+
+`from()`, `recipients(type)`, `allRecipients()` and `replyTo()` offer all the `List` assertions, with address assertions on each element, and:
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressListAssert.html#containsAddresses(java.lang.String\...)[`containsAddresses`]
 |Verifies that the addresses contain the given ones, ignoring the case.
 
-|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressesAssert.html#containsOnlyAddresses(java.lang.String\...)[`containsOnlyAddresses`]
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressListAssert.html#containsOnlyAddresses(java.lang.String\...)[`containsOnlyAddresses`]
 |Verifies that the addresses are exactly the given ones, in any order and ignoring the case.
 
-|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressesAssert.html#displayNames()[`displayNames`]
-|Navigates to the display names.
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressListAssert.html#emails()[`emails`]
+|Navigates to the email addresses.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressListAssert.html#personals()[`personals`]
+|Navigates to the personal names.
+|===
+
+== Part
+
+`attachments()` and `parts()` offer all the `List` assertions, with these assertions on each part. `assertThat` also accepts a part.
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#hasFileName(java.lang.String)[`hasFileName`]
+|Verifies the file name.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#hasContentType(java.lang.String)[`hasContentType`]
+|Verifies the MIME type, ignoring parameters.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#fileName()[`fileName`]
+|Navigates to the file name.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#contentType()[`contentType`]
+|Navigates to the content type.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#textContent()[`textContent`]
+|Navigates to the text content.
 |===
 
 [[asinstanceof]]

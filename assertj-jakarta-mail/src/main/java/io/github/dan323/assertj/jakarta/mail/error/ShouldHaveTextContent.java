@@ -18,19 +18,19 @@ package io.github.dan323.assertj.jakarta.mail.error;
 import org.assertj.core.error.BasicErrorMessageFactory;
 import org.assertj.core.error.ErrorMessageFactory;
 
-import jakarta.mail.Message;
+import jakarta.mail.Part;
 
-/// Creates an error message indicating that a message should have a text content.
+/// Creates an error message indicating that a message or a part should have a text content.
 ///
 /// @author dan323
 public final class ShouldHaveTextContent extends BasicErrorMessageFactory {
 
   /// Creates a new [ShouldHaveTextContent].
   ///
-  /// @param actual the actual message
+  /// @param actual the actual message or part
   /// @return the created error message factory
-  public static ErrorMessageFactory shouldHaveTextContent(final Message actual) {
-    return new ShouldHaveTextContent("%nExpecting message:%n  %s%nto have a text/plain part which is not an attachment", actual);
+  public static ErrorMessageFactory shouldHaveTextContent(final Part actual) {
+    return new ShouldHaveTextContent("%nExpecting:%n  %s%nto have a text/plain part which is not an attachment", actual);
   }
 
   private ShouldHaveTextContent(final String format, final Object... arguments) {

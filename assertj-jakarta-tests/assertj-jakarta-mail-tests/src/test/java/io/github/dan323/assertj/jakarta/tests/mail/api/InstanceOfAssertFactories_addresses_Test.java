@@ -26,7 +26,7 @@ import jakarta.mail.internet.InternetAddress;
 class InstanceOfAssertFactories_addresses_Test {
 
   @Test
-  void should_create_an_AddressesAssert() throws AddressException {
+  void should_create_an_AddressListAssert() throws AddressException {
     // GIVEN
     Object actual = InternetAddress.parse("ada@example.com");
     // WHEN/THEN
