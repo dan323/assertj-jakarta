@@ -18,10 +18,13 @@ package io.github.dan323.assertj.jakarta.mail.api;
 import static io.github.dan323.assertj.jakarta.mail.api.AssertionStates.withStateOf;
 import static io.github.dan323.assertj.jakarta.mail.error.ShouldContainAddresses.shouldContainAddresses;
 import static io.github.dan323.assertj.jakarta.mail.error.ShouldContainOnlyAddresses.shouldContainOnlyAddresses;
+import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -51,7 +54,7 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
   ///
   /// @param addresses the actual addresses
   protected AddressesAssert(final Address[] addresses) {
-    this(addresses == null ? null : Addresses.emails(addresses), displayNamesOf(addresses));
+    this(addresses == null ? null : emails(addresses), displayNamesOf(addresses));
   }
 
   private AddressesAssert(final List<String> emails, final Map<String, String> displayNames) {
@@ -81,9 +84,9 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
   /// @throws AssertionError if one of the given addresses is missing.
   public AddressesAssert containsAddresses(String... addresses) {
     isNotNull();
-    List<String> expected = Addresses.validated(addresses);
-    Set<String> present = actual.stream().map(Addresses::normalized).collect(Collectors.toSet());
-    List<String> missing = expected.stream().filter(address -> !present.contains(Addresses.normalized(address))).toList();
+    List<String> expected = validated(addresses);
+    Set<String> present = actual.stream().map(AddressesAssert::normalized).collect(Collectors.toSet());
+    List<String> missing = expected.stream().filter(address -> !present.contains(normalized(address))).toList();
     if (!missing.isEmpty()) {
       throw assertionError(shouldContainAddresses(List.copyOf(actual), expected, missing));
     }
@@ -112,8 +115,8 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
   /// @throws AssertionError if the actual addresses are not exactly the given ones.
   public AddressesAssert containsOnlyAddresses(String... addresses) {
     isNotNull();
-    List<String> expected = Addresses.validated(addresses);
-    if (!Addresses.sameAddresses(actual, expected)) {
+    List<String> expected = validated(addresses);
+    if (!sameAddresses(actual, expected)) {
       throw assertionError(shouldContainOnlyAddresses(List.copyOf(actual), expected));
     }
     return myself;
@@ -140,6 +143,36 @@ public class AddressesAssert extends AbstractListAssert<AddressesAssert, List<? 
     isNotNull();
     List<String> names = new ArrayList<>(actual.stream().map(displayNames::get).filter(Objects::nonNull).toList());
     return withStateOf(info, new ListAssert<>(names));
+  }
+
+  // the comparison of addresses, shared with MessageAssert
+
+  static List<String> validated(String[] addresses) {
+    requireNonNull(addresses, "The expected addresses should not be null");
+    for (String address : addresses) {
+      requireNonNull(address, "The expected addresses should not contain null");
+    }
+    return List.of(addresses);
+  }
+
+  static String email(Address address) {
+    return address instanceof InternetAddress internet ? internet.getAddress() : address.toString();
+  }
+
+  static List<String> emails(Address[] addresses) {
+    return addresses == null ? List.of() : Arrays.stream(addresses).map(AddressesAssert::email).toList();
+  }
+
+  static String normalized(String address) {
+    return address.toLowerCase(Locale.ROOT);
+  }
+
+  static boolean sameAddresses(List<? extends String> actual, List<String> expected) {
+    return sorted(actual).equals(sorted(expected));
+  }
+
+  private static List<String> sorted(List<? extends String> addresses) {
+    return addresses.stream().map(AddressesAssert::normalized).sorted().toList();
   }
 
   @Override

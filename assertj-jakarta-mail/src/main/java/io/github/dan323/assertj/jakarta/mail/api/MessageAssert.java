@@ -127,9 +127,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] is not from exactly the given addresses.
   public MessageAssert hasFrom(String... addresses) {
     isNotNull();
-    List<String> expected = Addresses.validated(addresses);
-    List<String> from = Addresses.emails(read(actual::getFrom));
-    if (!Addresses.sameAddresses(from, expected)) {
+    List<String> expected = AddressesAssert.validated(addresses);
+    List<String> from = AddressesAssert.emails(read(actual::getFrom));
+    if (!AddressesAssert.sameAddresses(from, expected)) {
       throw assertionError(shouldHaveFrom(actual, expected, from));
     }
     return myself;
@@ -160,9 +160,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   public MessageAssert hasRecipients(Message.RecipientType type, String... addresses) {
     isNotNull();
     requireNonNull(type, "The recipient type should not be null");
-    List<String> expected = Addresses.validated(addresses);
-    List<String> recipients = Addresses.emails(read(() -> actual.getRecipients(type)));
-    if (!Addresses.sameAddresses(recipients, expected)) {
+    List<String> expected = AddressesAssert.validated(addresses);
+    List<String> recipients = AddressesAssert.emails(read(() -> actual.getRecipients(type)));
+    if (!AddressesAssert.sameAddresses(recipients, expected)) {
       throw assertionError(shouldHaveRecipients(actual, type, expected, recipients));
     }
     return myself;
@@ -274,9 +274,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
     requireNonNull(address, "The expected address should not be null");
     String sender = read(() -> {
       String[] values = actual.getHeader("Sender");
-      return values == null ? null : Addresses.email(InternetAddress.parseHeader(values[0], false)[0]);
+      return values == null ? null : AddressesAssert.email(InternetAddress.parseHeader(values[0], false)[0]);
     });
-    if (sender == null || !Addresses.normalized(sender).equals(Addresses.normalized(address))) {
+    if (sender == null || !AddressesAssert.normalized(sender).equals(AddressesAssert.normalized(address))) {
       throw assertionError(shouldHaveSender(actual, address, sender));
     }
     return myself;
@@ -305,9 +305,9 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the replies do not go to exactly the given addresses.
   public MessageAssert hasReplyTo(String... addresses) {
     isNotNull();
-    List<String> expected = Addresses.validated(addresses);
-    List<String> found = Addresses.emails(read(actual::getReplyTo));
-    if (!Addresses.sameAddresses(found, expected)) {
+    List<String> expected = AddressesAssert.validated(addresses);
+    List<String> found = AddressesAssert.emails(read(actual::getReplyTo));
+    if (!AddressesAssert.sameAddresses(found, expected)) {
       throw assertionError(shouldHaveReplyTo(actual, expected, found));
     }
     return myself;
