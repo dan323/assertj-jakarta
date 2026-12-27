@@ -52,6 +52,7 @@ Finally, it writes the new version to the README and the root POM, from which th
 
 The site has the user guides of every release, under its version, and those of `main`, under `latest-snapshot`.
 It is rebuilt from the `v*` tags each time, so do not delete or move a tag: its guides would disappear or change.
+To correct the guide of a release, create a `docs-<version>` branch from its tag, and build it instead of the tag in the Antora playbooks, as for 0.1.0.
 
 A version published to Maven Central cannot be changed or removed.
 If the workflow fails after pushing the tag, check in the Central Portal whether the version was published before releasing again.
