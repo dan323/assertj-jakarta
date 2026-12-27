@@ -50,5 +50,8 @@ The release plugin drops `-SNAPSHOT` from the version, tags `v<version>`, publis
 The workflow then creates the GitHub release, with notes generated from the merged pull requests.
 Finally, it writes the new version to the README and the root POM, from which the user guides take it, and publishes the guides again.
 
+The site has the user guides of every release, under its version, and those of `main`, under `latest-snapshot`.
+It is rebuilt from the `v*` tags each time, so do not delete or move a tag: its guides would disappear or change.
+
 A version published to Maven Central cannot be changed or removed.
 If the workflow fails after pushing the tag, check in the Central Portal whether the version was published before releasing again.
