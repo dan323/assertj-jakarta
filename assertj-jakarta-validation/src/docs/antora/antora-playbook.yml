@@ -10,7 +10,7 @@ content:
     - url: ./../../../.. # the local repository, relative to this playbook
       # HEAD is the worktree, so that uncommitted changes are included. docs-0.1.0 is v0.1.0 with a corrected guide
       branches: [ HEAD, docs-0.1.0 ]
-      tags: [ 'v*', '!v0.1.0' ] # the released versions
+      tags: [ 'v{0..99}.{0..99}.{0..99}', '!v0.1.0' ] # the released versions, as vX.Y.Z (Antora has no [0-9])
       start_path: assertj-jakarta-validation/src/docs/antora
       edit_url: 'https://github.com/dan323/assertj-jakarta/edit/main/{path}'
 urls:
