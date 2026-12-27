@@ -29,7 +29,36 @@ import org.junit.jupiter.api.Test;
 import jakarta.json.Json;
 import jakarta.json.JsonValue;
 
+@SuppressWarnings("deprecation") // the deprecated overloads are still tested
 class JsonValueAssert_isNumber_Test {
+
+  @Test
+  void should_fail_if_actual_is_null_without_expected_value() {
+    // GIVEN
+    JsonValue actual = null;
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).isNumber());
+    // THEN
+    then(assertionError).hasMessage(actualIsNull());
+  }
+
+  @Test
+  void should_fail_if_actual_is_not_a_number_without_expected_value() {
+    // GIVEN
+    JsonValue actual = Json.createValue("36");
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).isNumber());
+    // THEN
+    then(assertionError).hasMessage(shouldBeJsonNumber(actual).create());
+  }
+
+  @Test
+  void should_pass_if_actual_is_a_number() {
+    // GIVEN
+    JsonValue actual = Json.createValue(36);
+    // WHEN/THEN
+    assertThat(actual).isNumber();
+  }
 
   @Test
   void should_fail_if_actual_is_null_with_long() {

@@ -24,7 +24,6 @@ import static io.github.dan323.assertj.jakarta.json.api.InstanceOfAssertFactorie
 // end::imports[]
 
 import java.io.StringReader;
-import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
@@ -44,7 +43,7 @@ class JakartaJsonAssertionsExample {
                           .build();
 
     assertThat(user).hasValueType(JsonValue.ValueType.OBJECT);
-    assertThat(user).at("/address/city").isString("London");
+    assertThat(user).at("/address/city").asString().isEqualTo("London");
     // end::values[]
   }
 
@@ -55,10 +54,11 @@ class JakartaJsonAssertionsExample {
         {"name": "Ada", "age": 36, "score": 9.5, "tags": ["a", "b"],
          "trueField": true, "falseField": false, "nullField": null}""")).readValue();
 
-    assertThat(profile).at("/age").isNumber(36);
-    assertThat(profile).at("/age").asNumber().isPositive();
+    assertThat(profile).at("/age").isNumber();
+    assertThat(profile).at("/age").asNumber().isPositive().isEqualByComparingTo("36");
+    assertThat(profile).at("/name").isString();
     assertThat(profile).at("/name").asString().startsWith("A");
-    assertThat(profile).at("/score").isNumber(new BigDecimal("9.5"));
+    assertThat(profile).at("/score").asNumber().isEqualByComparingTo("9.5");
     assertThat(profile).at("/trueField").isTrue();
     assertThat(profile).at("/falseField").isFalse();
     assertThat(profile).at("/nullField").isJsonNull();
@@ -84,7 +84,7 @@ class JakartaJsonAssertionsExample {
     assertThat(user).at("/languages")
                     .asJsonArray()
                     .hasSize(2)
-                    .first().isString("Java");
+                    .first().asString().isEqualTo("Java");
     // end::structures[]
   }
 
@@ -94,7 +94,7 @@ class JakartaJsonAssertionsExample {
     Object actual = Json.createValue("Ada");
 
     assertThat(actual).asInstanceOf(JSON_VALUE)
-                      .isString("Ada");
+                      .asString().isEqualTo("Ada");
     // end::factory[]
   }
 
