@@ -28,6 +28,11 @@ Assertions are chosen by how often real projects need them.
 
 A good test to use as a reference is [`JsonObjectAssert_at_Test`](assertj-jakarta-tests/assertj-jakarta-json-tests/src/test/java/io/github/dan323/assertj/jakarta/tests/json/api/JsonObjectAssert_at_Test.java).
 
+## Binary compatibility
+
+`./mvnw verify` compares each module with its latest release using [japicmp](https://siom79.github.io/japicmp/), and fails on a change which breaks binary compatibility, such as removing a public method or changing its return type.
+The report is in `<module>/target/japicmp`.
+
 ## Navigation methods
 
 Methods such as `at` or `violation` change the object under test to a related one.
