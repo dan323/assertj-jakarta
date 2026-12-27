@@ -17,6 +17,7 @@ package io.github.dan323.assertj.jakarta.json.api;
 
 import static io.github.dan323.assertj.jakarta.json.api.AssertionStates.withStateOf;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeEqualToJson.shouldBeEqualToJson;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonBoolean.shouldBeJsonBoolean;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonNumber.shouldBeJsonNumber;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonObject.shouldBeJsonObject;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldBeJsonString.shouldBeJsonString;
@@ -203,6 +204,32 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     isNotNull();
     if (!JsonValue.FALSE.equals(actual)) {
       throw assertionError(shouldHaveJsonType(actual, JsonValue.FALSE));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON boolean, either the literal `true` or `false`.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// JsonObject json = Json.createReader(new StringReader("{\"active\":false,\"name\":\"Ada\"}")).readObject();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(json).at("/active").isBoolean();
+  ///
+  /// // this assertion fails
+  /// assertThat(json).at("/name").isBoolean();
+  /// ```
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON boolean.
+  /// @since 0.2.0
+  public JsonValueAssert isBoolean() {
+    isNotNull();
+    if (!(JsonValue.TRUE.equals(actual) || JsonValue.FALSE.equals(actual))) {
+      throw assertionError(shouldBeJsonBoolean(actual));
     }
     return myself;
   }
