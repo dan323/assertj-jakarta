@@ -3,11 +3,12 @@
 [AssertJ](https://assertj.github.io/doc/) assertions for Jakarta EE APIs.
 This is a community project, not part of the AssertJ organization.
 
-| Module                       | Entry point (`io.github.dan323.assertj.jakarta.*`) | Assertions on                                                        | User guide                                                                        |
-|------------------------------|----------------------------------------------------|----------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| `assertj-jakarta-validation` | `validation.api.Assertions`                        | `ConstraintViolation`, a set of them, `ConstraintViolationException` | [Validation](https://dan323.github.io/assertj-jakarta/validation/index.html)      |
-| `assertj-jakarta-json`       | `json.api.Assertions`                              | `JsonValue`, `JsonObject`, `JsonArray`                               | [JSON Processing](https://dan323.github.io/assertj-jakarta/json/index.html)       |
-| `assertj-jakarta-ws-rs`      | `ws.rs.api.Assertions`                             | `Response`, `WebApplicationException`                                | [RESTful Web Services](https://dan323.github.io/assertj-jakarta/ws-rs/index.html) |
+| Module                              | Entry point (`io.github.dan323.assertj.jakarta.*`) | Assertions on                                                        | User guide                                                                        |
+|-------------------------------------|----------------------------------------------------|----------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| `assertj-jakarta-validation`        | `validation.api.Assertions`                        | `ConstraintViolation`, a set of them, `ConstraintViolationException` | [Validation](https://dan323.github.io/assertj-jakarta/validation/index.html)      |
+| `assertj-jakarta-json`              | `json.api.Assertions`                              | `JsonValue`, `JsonObject`, `JsonArray`                               | [JSON Processing](https://dan323.github.io/assertj-jakarta/json/index.html)       |
+| `assertj-jakarta-ws-rs`             | `ws.rs.api.Assertions`                             | `Response`, `WebApplicationException`                                | [RESTful Web Services](https://dan323.github.io/assertj-jakarta/ws-rs/index.html) |
+| `assertj-jakarta-mail` (from 0.2.0) | `mail.api.Assertions`                              | `Message`                                                            | [Mail](https://dan323.github.io/assertj-jakarta/mail/index.html)                  |
 
 `assertThat` on a `JsonObject` or `JsonArray` also offers the AssertJ `Map` or `List` assertions, and on a `ConstraintViolationException` the `Throwable` ones.
 Each module also has an `InstanceOfAssertFactories` interface for `asInstanceOf`.
@@ -44,6 +45,7 @@ See [releasing](RELEASING.md) for how releases are made.
 | 0.1.x           | 3.19.0 to 3.27.7 | 10 and 11  |
 
 Java 17 or later is required.
+`assertj-jakarta-mail` is new in 0.2.0, and requires Jakarta Mail 2.1.
 AssertJ 4 is not supported yet ([#17](https://github.com/dan323/assertj-jakarta/issues/17)).
 OSGi containers, such as Eclipse, are stricter: they need AssertJ 3.27 and Jakarta EE 11.
 

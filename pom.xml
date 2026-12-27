@@ -32,6 +32,7 @@
     <module>assertj-jakarta-validation</module>
     <module>assertj-jakarta-json</module>
     <module>assertj-jakarta-ws-rs</module>
+    <module>assertj-jakarta-mail</module>
     <module>assertj-jakarta-tests</module>
   </modules>
 
@@ -76,6 +77,16 @@
         <groupId>jakarta.ws.rs</groupId>
         <artifactId>jakarta.ws.rs-api</artifactId>
         <version>4.0.0</version>
+      </dependency>
+      <dependency>
+        <groupId>jakarta.mail</groupId>
+        <artifactId>jakarta.mail-api</artifactId>
+        <version>2.1.5</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.angus</groupId>
+        <artifactId>jakarta.mail</artifactId>
+        <version>2.0.5</version>
       </dependency>
       <dependency>
         <groupId>org.hibernate.validator</groupId>
@@ -194,6 +205,7 @@
               <artifact>assertj-jakarta-validation-tests</artifact>
               <artifact>assertj-jakarta-json-tests</artifact>
               <artifact>assertj-jakarta-ws-rs-tests</artifact>
+              <artifact>assertj-jakarta-mail-tests</artifact>
               <artifact>assertj-jakarta-osgi-tests</artifact>
             </excludeArtifacts>
           </configuration>

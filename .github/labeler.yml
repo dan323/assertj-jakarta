@@ -20,6 +20,10 @@ bug:
   - changed-files:
       - any-glob-to-any-file: [ 'assertj-jakarta-ws-rs/**', 'assertj-jakarta-tests/assertj-jakarta-ws-rs-tests/**' ]
 
+'module: mail':
+  - changed-files:
+      - any-glob-to-any-file: [ 'assertj-jakarta-mail/**', 'assertj-jakarta-tests/assertj-jakarta-mail-tests/**' ]
+
 # only if nothing but documentation changes
 documentation:
   - changed-files:
