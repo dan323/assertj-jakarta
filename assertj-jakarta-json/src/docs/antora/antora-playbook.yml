@@ -9,8 +9,11 @@ content:
   sources:
     - url: ./../../../.. # the local repository, relative to this playbook
       branches: HEAD # use the worktree so that uncommitted changes are included
+      tags: v* # the released versions
       start_path: assertj-jakarta-json/src/docs/antora
       edit_url: 'https://github.com/dan323/assertj-jakarta/edit/main/{path}'
+urls:
+  latest_prerelease_version_segment: latest-snapshot # the path of the guide of main
 runtime:
   log:
     failure_level: warn
