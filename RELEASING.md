@@ -48,7 +48,8 @@ gh workflow run release.yml --ref main
 
 The release plugin drops `-SNAPSHOT` from the version, tags `v<version>`, publishes it and moves `main` to the next patch version.
 The workflow then creates the GitHub release, with notes generated from the merged pull requests.
-Finally, it writes the new version to the README and the root POM, from which the user guides take it, and publishes the guides again.
+Finally, it writes the new version to the README and the root POM, and publishes the guides again.
+The guides of a release show its version, and those of `main` the latest release, taken from the root POM.
 
 The site has the user guides of every release, under its version, and those of `main`, under `latest-snapshot`.
 It is rebuilt from the `v*` tags each time, so do not delete or move a tag: its guides would disappear or change.
