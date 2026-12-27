@@ -6,19 +6,31 @@
   <title>AssertJ Jakarta user guides</title>
   <!-- the look of the user guides: their UI is published with each of them -->
   <link rel="stylesheet" href="json/_/css/site.css">
-  <link rel="stylesheet" href="json/_/css/site-extra.css">
+  <link rel="stylesheet" href="json/_/css/assertj-theme.css">
+  <link rel="stylesheet" href="json/_/css/assertj-docs.css">
   <link rel="icon" type="image/png" href="json/_/img/favicon.png">
-  <meta name="theme-color" content="#e7ce8e">
+  <script>
+    // the theme chosen in the guides, or else the same default as theirs
+    (function (root) {
+      var theme;
+      try { theme = localStorage.getItem('theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark' && theme !== 'yellow') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'yellow';
+      }
+      root.setAttribute('data-theme', theme);
+      if (theme !== 'light') root.classList.add(theme + '-theme');
+    })(document.documentElement);
+  </script>
 </head>
 <body class="article">
 <header class="header">
   <nav class="navbar">
     <div class="navbar-brand">
-      <a class="navbar-item title" href="./">
-        <img class="logo" src="json/_/img/logo.png" alt="">
-        AssertJ Jakarta Docs
+      <a class="navbar-item brand" href="./">
+        <img class="brand-logo" src="json/_/img/logo.png" alt="" width="36" height="36">
+        <span class="brand-name">AssertJ Jakarta Docs</span>
       </a>
-      <a class="navbar-item" href="https://github.com/dan323/assertj-jakarta">GitHub</a>
+      <a class="navbar-item" style="margin-left: auto; color: inherit" href="https://github.com/dan323/assertj-jakarta">GitHub</a>
     </div>
   </nav>
 </header>

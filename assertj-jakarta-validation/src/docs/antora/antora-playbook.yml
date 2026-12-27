@@ -19,7 +19,8 @@ runtime:
     failure_level: warn
 ui:
   bundle:
-    url: https://github.com/assertj/antora-ui/releases/latest/download/ui-bundle.zip
-    snapshot: true
+    # a fixed version, as antora/ui replaces one of its files
+    url: https://github.com/assertj/antora-ui/releases/download/20261227-130938/ui-bundle.zip
+  supplemental_files: ./../../../../antora/ui
 output:
   dir: ./../../../target/site
