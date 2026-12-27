@@ -132,7 +132,7 @@
           <extensions>true</extensions>
         </plugin>
         <plugin>
-          <!-- fails the build on a change which breaks the binary compatibility with the latest release -->
+          <!-- fails the build on a binary incompatibility with the latest release, unless the major version changes -->
           <groupId>com.github.siom79.japicmp</groupId>
           <artifactId>japicmp-maven-plugin</artifactId>
           <version>1.1.0</version>
@@ -146,7 +146,9 @@
             </oldVersion>
             <parameter>
               <onlyModified>true</onlyModified>
-              <breakBuildOnBinaryIncompatibleModifications>true</breakBuildOnBinaryIncompatibleModifications>
+              <breakBuildBasedOnSemanticVersioning>true</breakBuildBasedOnSemanticVersioning>
+              <!-- apply the same rule to 0.x versions, which semantic versioning would let break at any time -->
+              <breakBuildBasedOnSemanticVersioningForMajorVersionZero>true</breakBuildBasedOnSemanticVersioningForMajorVersionZero>
               <!-- a new module has no release to compare with -->
               <ignoreMissingOldVersion>true</ignoreMissingOldVersion>
             </parameter>

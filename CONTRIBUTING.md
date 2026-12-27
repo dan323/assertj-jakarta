@@ -30,7 +30,9 @@ A good test to use as a reference is [`JsonObjectAssert_at_Test`](assertj-jakart
 
 ## Binary compatibility
 
-`./mvnw verify` compares each module with its latest release using [japicmp](https://siom79.github.io/japicmp/), and fails on a change which breaks binary compatibility, such as removing a public method or changing its return type.
+Only a major version may break binary compatibility, for example by removing a public method or changing its return type. This also applies to 0.x versions.
+`./mvnw verify` checks this by comparing each module with its latest release using [japicmp](https://siom79.github.io/japicmp/).
+A breaking change needs the next major version, see [RELEASING.md](RELEASING.md#major-versions).
 The report is in `<module>/target/japicmp`.
 
 ## Navigation methods
