@@ -83,7 +83,8 @@ class JsonArrayAssert_at_Test {
     // GIVEN
     JsonArray actual = Json.createArrayBuilder().add(1).build();
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("custom").at("/0").isString("x"));
+    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("custom").at("/0").asString()
+                                                                      .isEqualTo("x"));
     // THEN
     then(assertionError).hasMessage("custom");
   }

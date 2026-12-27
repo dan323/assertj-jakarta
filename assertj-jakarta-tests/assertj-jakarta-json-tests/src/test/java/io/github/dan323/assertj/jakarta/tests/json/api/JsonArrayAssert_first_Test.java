@@ -31,7 +31,7 @@ class JsonArrayAssert_first_Test {
     // GIVEN
     JsonArray actual = Json.createArrayBuilder().add("Ada").add("Grace").build();
     // WHEN/THEN
-    assertThat(actual).hasSize(2).first().isString("Ada");
+    assertThat(actual).hasSize(2).first().asString().isEqualTo("Ada");
   }
 
   @Test
@@ -39,7 +39,7 @@ class JsonArrayAssert_first_Test {
     // GIVEN
     JsonArray actual = Json.createArrayBuilder().add("Ada").add("Grace").build();
     // WHEN/THEN
-    assertThat(actual).filteredOn(value -> value.toString().contains("Grace")).at("/0").isString("Grace");
+    assertThat(actual).filteredOn(value -> value.toString().contains("Grace")).at("/0").asString().isEqualTo("Grace");
   }
 
   @Test
@@ -47,7 +47,7 @@ class JsonArrayAssert_first_Test {
     // GIVEN
     JsonArray actual = Json.createArrayBuilder().add("Ada").add("Grace").build();
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat(actual).first().isString("Grace"));
+    var assertionError = expectAssertionError(() -> assertThat(actual).first().asString().isEqualTo("Grace"));
     // THEN
     then(assertionError).hasMessageContaining("Grace");
   }

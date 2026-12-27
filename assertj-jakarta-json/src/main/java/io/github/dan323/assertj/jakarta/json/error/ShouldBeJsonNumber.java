@@ -34,6 +34,15 @@ public final class ShouldBeJsonNumber extends BasicErrorMessageFactory {
     return new ShouldBeJsonNumber("%nExpecting actual:%n  %s%nto be the JSON number:%n  %s", actual, expected);
   }
 
+  /// Creates a new [ShouldBeJsonNumber], whatever the expected number.
+  ///
+  /// @param actual the actual value
+  /// @return the created error message factory
+  /// @since 0.2.0
+  public static ErrorMessageFactory shouldBeJsonNumber(final JsonValue actual) {
+    return new ShouldBeJsonNumber("%nExpecting actual:%n  %s%nto be a JSON number", actual);
+  }
+
   private ShouldBeJsonNumber(final String format, final Object... arguments) {
     super(format, arguments);
   }

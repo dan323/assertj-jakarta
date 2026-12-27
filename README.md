@@ -15,7 +15,7 @@ The Jakarta APIs have `provided` scope: bring your own version and implementatio
 
 ```java
 assertThat(violations).hasViolation("email", Email.class);
-assertThat(json).at("/address/city").isString("Paris");
+assertThat(json).at("/address/city").isEqualToJson("\"Paris\"");
 assertThat(response).hasStatus(Response.Status.OK);
 ```
 

@@ -83,7 +83,8 @@ class JsonObjectAssert_at_Test {
     // GIVEN
     JsonObject actual = Json.createObjectBuilder().add("a", 1).build();
     // WHEN
-    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("custom").at("/a").isString("x"));
+    var assertionError = expectAssertionError(() -> assertThat(actual).overridingErrorMessage("custom").at("/a").asString()
+                                                                      .isEqualTo("x"));
     // THEN
     then(assertionError).hasMessage("custom");
   }

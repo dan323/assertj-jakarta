@@ -11,16 +11,13 @@ This section describes the assertions provided by AssertJ Jakarta JSON Processin
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#hasValueType(jakarta.json.JsonValue.ValueType)[`hasValueType`]
 |Verifies that the actual `JsonValue` has the given type.
 
-|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isString(java.lang.String)[`isString`]
-|Verifies that the actual `JsonValue` is a JSON string with the given content.
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isString()[`isString`]
+|Verifies that the actual `JsonValue` is a JSON string. Since 0.2.0, where `isString` with an expected value is deprecated: use `asString().isEqualTo(...)` instead.
 
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#at(java.lang.String)[`at`]
 |Navigates to the value referenced by a https://www.rfc-editor.org/rfc/rfc6901[JSON Pointer].
-|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isNumber(long)[`isNumber`]
-|Verifies that the actual `JsonValue` is a JSON number equal to the given one.
-
-|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isNumber(java.math.BigDecimal)[`isNumber`]
-|Verifies that the actual `JsonValue` is a JSON number numerically equal to the given one, so that `1.0` is equal to `1`.
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isNumber()[`isNumber`]
+|Verifies that the actual `JsonValue` is a JSON number. Since 0.2.0, where `isNumber` with an expected value is deprecated: use `asNumber().isEqualByComparingTo(...)` instead.
 
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#isTrue()[`isTrue`]
 |Verifies that the actual `JsonValue` is the JSON literal `true`.

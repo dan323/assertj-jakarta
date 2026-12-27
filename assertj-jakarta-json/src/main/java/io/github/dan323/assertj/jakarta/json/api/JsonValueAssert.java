@@ -95,6 +95,32 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     return myself;
   }
 
+  /// Verifies that the actual [JsonValue] is a JSON string, whatever its value.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// JsonValue json = Json.createReader(new StringReader("{\"name\":\"Ada\",\"age\":36}")).readValue();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(json).at("/name").isString();
+  ///
+  /// // this assertion fails
+  /// assertThat(json).at("/age").isString();
+  /// ```
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON string.
+  /// @since 0.2.0
+  public JsonValueAssert isString() {
+    isNotNull();
+    if (!(actual instanceof JsonString)) {
+      throw assertionError(shouldBeJsonString(actual));
+    }
+    return myself;
+  }
+
   /// Verifies that the actual [JsonValue] is a JSON string with the given content.
   ///
   /// Example:
@@ -114,6 +140,8 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// @throws NullPointerException if the expected content is `null`.
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if the actual value is not a JSON string with the given content.
+  /// @deprecated use `asString().isEqualTo(expected)` instead. It will be removed in 1.0.0.
+  @Deprecated(since = "0.2.0")
   public JsonValueAssert isString(String expected) {
     requireNonNull(expected, "The expected string should not be null");
     isNotNull();
@@ -131,7 +159,7 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// JsonValue json = Json.createReader(new StringReader("{\"name\":\"Ada\"}")).readValue();
   ///
   /// // this assertion succeeds
-  /// assertThat(json).at("/name").isString("Ada");
+  /// assertThat(json).at("/name").isString();
   ///
   /// // this assertion fails
   /// assertThat(json).at("/address");
@@ -156,12 +184,40 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(structure)));
   }
 
+  /// Verifies that the actual [JsonValue] is a JSON number, whatever its value.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// JsonValue json = Json.createReader(new StringReader("{\"name\":\"Ada\",\"age\":36}")).readValue();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(json).at("/age").isNumber();
+  ///
+  /// // this assertion fails
+  /// assertThat(json).at("/name").isNumber();
+  /// ```
+  ///
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON number.
+  /// @since 0.2.0
+  public JsonValueAssert isNumber() {
+    isNotNull();
+    if (!(actual instanceof JsonNumber)) {
+      throw assertionError(shouldBeJsonNumber(actual));
+    }
+    return myself;
+  }
+
   /// Verifies that the actual [JsonValue] is a JSON number equal to the given one.
   ///
   /// @param expected the expected JSON document.
   /// @return `this` assertion object.
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if is not a JSON number equal to the given one.
+  /// @deprecated use `asNumber().isEqualByComparingTo(String.valueOf(expected))` instead. It will be removed in 1.0.0.
+  @Deprecated(since = "0.2.0")
   public JsonValueAssert isNumber(long expected) {
     return isNumber(BigDecimal.valueOf(expected));
   }
@@ -173,6 +229,8 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// @throws NullPointerException if `expected` is `null`.
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if is not a JSON number equal to the given one.
+  /// @deprecated use `asNumber().isEqualByComparingTo(expected)` instead. It will be removed in 1.0.0.
+  @Deprecated(since = "0.2.0")
   public JsonValueAssert isNumber(BigDecimal expected) {
     requireNonNull(expected, "The expected number should not be null");
     isNotNull();

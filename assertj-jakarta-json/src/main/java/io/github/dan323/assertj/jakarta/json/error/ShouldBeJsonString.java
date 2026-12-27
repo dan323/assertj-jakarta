@@ -34,6 +34,15 @@ public final class ShouldBeJsonString extends BasicErrorMessageFactory {
     return new ShouldBeJsonString("%nExpecting actual:%n  %s%nto be the JSON string:%n  %s", actual, expected);
   }
 
+  /// Creates a new [ShouldBeJsonString], whatever the expected string.
+  ///
+  /// @param actual the actual value
+  /// @return the created error message factory
+  /// @since 0.2.0
+  public static ErrorMessageFactory shouldBeJsonString(final JsonValue actual) {
+    return new ShouldBeJsonString("%nExpecting actual:%n  %s%nto be a JSON string", actual);
+  }
+
   private ShouldBeJsonString(final String format, final Object... arguments) {
     super(format, arguments);
   }
