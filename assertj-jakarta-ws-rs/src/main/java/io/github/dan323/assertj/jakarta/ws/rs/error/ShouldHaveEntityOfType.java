@@ -18,6 +18,7 @@ package io.github.dan323.assertj.jakarta.ws.rs.error;
 import org.assertj.core.error.BasicErrorMessageFactory;
 import org.assertj.core.error.ErrorMessageFactory;
 
+import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.Response;
 
 /// Creates an error message indicating that a response should have an entity of a given type.
@@ -32,6 +33,16 @@ public final class ShouldHaveEntityOfType extends BasicErrorMessageFactory {
   /// @return the created error message factory
   public static ErrorMessageFactory shouldHaveEntityOfType(final Response actual, final Class<?> type) {
     return new ShouldHaveEntityOfType("%nExpecting actual:%n  %s%nto have an entity of type:%n  %s", actual, type);
+  }
+
+  /// Creates a new [ShouldHaveEntityOfType].
+  ///
+  /// @param actual the actual response
+  /// @param type the expected generic type
+  /// @return the created error message factory
+  public static ErrorMessageFactory shouldHaveEntityOfType(final Response actual, final GenericType<?> type) {
+    return new ShouldHaveEntityOfType("%nExpecting actual:%n  %s%nto have an entity of type:%n  %s", actual,
+                                      type.getType());
   }
 
   private ShouldHaveEntityOfType(final String format, final Object... arguments) {

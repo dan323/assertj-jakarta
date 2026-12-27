@@ -35,8 +35,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.assertj.core.api.AbstractAssert;
+import org.assertj.core.api.InstanceOfAssertFactory;
 import org.assertj.core.api.ObjectAssert;
 
+import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
@@ -365,10 +367,126 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
     return withStateOf(info, new ObjectAssert<>(readEntity(type)));
   }
 
+  /// Verifies that the actual [Response] has an entity of the given generic type and navigates to it.
+  ///
+  /// An entity which already has the raw type is returned as is, as in a response built on the server.
+  /// Its type arguments cannot be checked: a `List` of numbers is accepted as a `List` of strings.
+  /// Otherwise it is read with [Response#readEntity(GenericType)], as in a response received by a client.
+  /// Reading consumes the entity stream: call [Response#bufferEntity()] first to read it more than once.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok(List.of("Ada", "Grace")).build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).entity(new GenericType<List<String>>() {}).isEqualTo(List.of("Ada", "Grace"));
+  ///
+  /// // this assertion fails
+  /// assertThat(response).entity(new GenericType<Set<String>>() {});
+  /// ```
+  ///
+  /// @param <T> the type of the entity
+  /// @param type the type of the entity.
+  /// @return a new assertion object for the entity.
+  /// @throws NullPointerException if the type is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
+  /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
+  public <T> ObjectAssert<T> entity(GenericType<T> type) {
+    requireNonNull(type, "The entity type should not be null");
+    hasEntity();
+    return withStateOf(info, new ObjectAssert<>(readEntity(type)));
+  }
+
+  /// Verifies that the actual [Response] has an entity of the given type and navigates to the assertions created by
+  /// the factory.
+  ///
+  /// The entity is read as by [#entity(Class)].
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok("Ada").build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).entity(String.class, InstanceOfAssertFactories.STRING).startsWith("A");
+  ///
+  /// // this assertion fails
+  /// assertThat(response).entity(String.class, InstanceOfAssertFactories.STRING).startsWith("G");
+  /// ```
+  ///
+  /// @param <T> the type of the entity
+  /// @param <A> the type of the assertions
+  /// @param type the type of the entity.
+  /// @param assertFactory the factory of the assertions.
+  /// @return a new assertion object for the entity.
+  /// @throws NullPointerException if the type or the factory is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
+  /// @throws AssertionError if the factory does not accept the entity.
+  /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
+  public <T, A extends AbstractAssert<?, ?>> A entity(Class<T> type, InstanceOfAssertFactory<?, A> assertFactory) {
+    requireNonNull(assertFactory, "The assert factory should not be null");
+    return as(entity(type), assertFactory);
+  }
+
+  /// Verifies that the actual [Response] has an entity of the given generic type and navigates to the assertions
+  /// created by the factory.
+  ///
+  /// The entity is read as by [#entity(GenericType)], so only the raw type of a built entity is checked.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok(List.of("Ada", "Grace")).build();
+  /// var names = new GenericType<List<String>>() {};
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).entity(names, InstanceOfAssertFactories.list(String.class)).hasSize(2);
+  ///
+  /// // this assertion fails
+  /// assertThat(response).entity(names, InstanceOfAssertFactories.list(String.class)).isEmpty();
+  /// ```
+  ///
+  /// @param <T> the type of the entity
+  /// @param <A> the type of the assertions
+  /// @param type the type of the entity.
+  /// @param assertFactory the factory of the assertions.
+  /// @return a new assertion object for the entity.
+  /// @throws NullPointerException if the type or the factory is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
+  /// @throws AssertionError if the factory does not accept the entity.
+  /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
+  public <T, A extends AbstractAssert<?, ?>> A entity(GenericType<T> type, InstanceOfAssertFactory<?, A> assertFactory) {
+    requireNonNull(assertFactory, "The assert factory should not be null");
+    return as(entity(type), assertFactory);
+  }
+
+  private <A extends AbstractAssert<?, ?>> A as(ObjectAssert<?> entity, InstanceOfAssertFactory<?, A> assertFactory) {
+    // asInstanceOf does not pass on the whole state
+    return withStateOf(info, entity.asInstanceOf(assertFactory));
+  }
+
   private <T> T readEntity(Class<T> type) {
     Object entity = actual.getEntity();
     if (type.isInstance(entity)) {
       return type.cast(entity);
+    }
+    try {
+      return actual.readEntity(type);
+    } catch (IllegalStateException e) {
+      // thrown by responses built on the server, which have nothing to read from
+      throw assertionError(shouldHaveEntityOfType(actual, type));
+    }
+  }
+
+  @SuppressWarnings("unchecked") // the type arguments are erased, so only the raw type can be checked
+  private <T> T readEntity(GenericType<T> type) {
+    Object entity = actual.getEntity();
+    if (type.getRawType().isInstance(entity)) {
+      return (T) entity;
     }
     try {
       return actual.readEntity(type);
