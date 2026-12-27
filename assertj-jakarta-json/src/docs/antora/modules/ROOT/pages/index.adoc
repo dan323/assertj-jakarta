@@ -11,8 +11,8 @@ AssertJ Jakarta JSON Processing requires Java 17 or higher.
 [[get-assertj-jakarta-json]]
 == Get AssertJ Jakarta JSON Processing
 
-No release has been published yet, so build the artifact locally with `./mvnw install`.
-Its coordinates are listed in the xref:dependency-metadata.adoc[dependency metadata].
+Releases are published to https://central.sonatype.com/namespace/io.github.dan323[Maven Central].
+Add the module with `test` scope, as below; see also the xref:dependency-metadata.adoc[dependency metadata].
 
 The module does not bring the Jakarta JSON Processing API, so add `jakarta.json:jakarta.json-api` and an implementation yourself.
 
