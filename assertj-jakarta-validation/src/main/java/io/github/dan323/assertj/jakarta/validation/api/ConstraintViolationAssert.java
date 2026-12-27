@@ -40,7 +40,7 @@ public class ConstraintViolationAssert<T> extends AbstractObjectAssert<Constrain
   /// Creates a new assertion for the given constraint violation.
   ///
   /// @param actual the actual value
-  protected ConstraintViolationAssert(final ConstraintViolation<T> actual) {
+  public ConstraintViolationAssert(final ConstraintViolation<T> actual) {
     super(actual, ConstraintViolationAssert.class);
   }
 

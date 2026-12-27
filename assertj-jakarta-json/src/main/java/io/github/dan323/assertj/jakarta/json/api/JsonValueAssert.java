@@ -34,6 +34,7 @@ import java.math.BigDecimal;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractBigDecimalAssert;
@@ -62,7 +63,7 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// Creates a new assertion for the given [JsonValue].
   ///
   /// @param actual the actual value
-  protected JsonValueAssert(final JsonValue actual) {
+  public JsonValueAssert(final JsonValue actual) {
     super(actual, JsonValueAssert.class);
   }
 
@@ -142,17 +143,19 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if the actual value is neither a JSON object nor a JSON array.
   /// @throws AssertionError if there is no value at the given pointer.
-  public JsonValueAssert at(String pointer) {
+  public final JsonValueAssert at(String pointer) {
     requireNonNull(pointer, "The JSON Pointer should not be null");
-    isNotNull();
-    if (!(actual instanceof JsonStructure structure)) {
-      throw assertionError(shouldBeJsonStructure(actual));
-    }
-    JsonPointer jsonPointer = Json.createPointer(pointer);
-    if (!resolves(jsonPointer, structure)) {
-      throw assertionError(shouldHaveValueAt(actual, pointer));
-    }
-    return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(structure)));
+    return navigate(() -> {
+      isNotNull();
+      if (!(actual instanceof JsonStructure structure)) {
+        throw assertionError(shouldBeJsonStructure(actual));
+      }
+      JsonPointer jsonPointer = Json.createPointer(pointer);
+      if (!resolves(jsonPointer, structure)) {
+        throw assertionError(shouldHaveValueAt(actual, pointer));
+      }
+      return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(structure)));
+    }, () -> new JsonValueAssert(null));
   }
 
   /// Verifies that the actual [JsonValue] is a JSON number equal to the given one.
@@ -335,12 +338,14 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if the actual value is not a JSON string.
   @Override
-  public AbstractStringAssert<?> asString() {
-    isNotNull();
-    if (!(actual instanceof JsonString string)) {
-      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.STRING));
-    }
-    return withStateOf(info, new StringAssert(string.getString()));
+  public final AbstractStringAssert<?> asString() {
+    return navigate(() -> {
+      isNotNull();
+      if (!(actual instanceof JsonString string)) {
+        throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.STRING));
+      }
+      return withStateOf(info, new StringAssert(string.getString()));
+    }, () -> new StringAssert(null));
   }
 
   /// Verifies that the actual [JsonValue] is a JSON number and returns `BigDecimal` assertions on its value.
@@ -360,12 +365,14 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// @return assertions on the value of the number.
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if the actual value is not a JSON number.
-  public AbstractBigDecimalAssert<?> asNumber() {
-    isNotNull();
-    if (!(actual instanceof JsonNumber number)) {
-      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.NUMBER));
-    }
-    return withStateOf(info, new BigDecimalAssert(number.bigDecimalValue()));
+  public final AbstractBigDecimalAssert<?> asNumber() {
+    return navigate(() -> {
+      isNotNull();
+      if (!(actual instanceof JsonNumber number)) {
+        throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.NUMBER));
+      }
+      return withStateOf(info, new BigDecimalAssert(number.bigDecimalValue()));
+    }, () -> new BigDecimalAssert((BigDecimal) null));
   }
 
   /// Verifies that the actual [JsonValue] is a JSON object and returns assertions for it.
@@ -383,12 +390,14 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// @return a new assertion object for the JSON object.
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if the actual value is not a JSON object.
-  public JsonObjectAssert asJsonObject() {
-    isNotNull();
-    if (!(actual instanceof JsonObject object)) {
-      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.OBJECT));
-    }
-    return withStateOf(info, new JsonObjectAssert(object));
+  public final JsonObjectAssert asJsonObject() {
+    return navigate(() -> {
+      isNotNull();
+      if (!(actual instanceof JsonObject object)) {
+        throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.OBJECT));
+      }
+      return withStateOf(info, new JsonObjectAssert(object));
+    }, () -> new JsonObjectAssert(null));
   }
 
   /// Verifies that the actual [JsonValue] is a JSON array and returns assertions for it.
@@ -406,12 +415,35 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
   /// @return a new assertion object for the JSON array.
   /// @throws AssertionError if the actual [JsonValue] is `null`.
   /// @throws AssertionError if the actual value is not a JSON array.
-  public JsonArrayAssert asJsonArray() {
-    isNotNull();
-    if (!(actual instanceof JsonArray array)) {
-      throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.ARRAY));
-    }
-    return withStateOf(info, new JsonArrayAssert(array));
+  public final JsonArrayAssert asJsonArray() {
+    return navigate(() -> {
+      isNotNull();
+      if (!(actual instanceof JsonArray array)) {
+        throw assertionError(shouldHaveValueType(actual, JsonValue.ValueType.ARRAY));
+      }
+      return withStateOf(info, new JsonArrayAssert(array));
+    }, () -> new JsonArrayAssert(null));
+  }
+
+  /// Runs the checks of a navigation. Soft assertions intercept this method to collect their failure.
+  ///
+  /// @param check the checks and the navigation.
+  protected void checkNavigation(Runnable check) {
+    check.run();
+  }
+
+  /// Returns the assertions navigated to. Soft assertions intercept this method, named as `assertj-core` requires, to
+  /// make them soft.
+  ///
+  /// @param <A> the type of the assertions
+  /// @param assertion the assertions navigated to.
+  /// @return the assertions.
+  protected <A extends AbstractAssert<?, ?>> A getForProxy(A assertion) {
+    return assertion;
+  }
+
+  private <A extends AbstractAssert<?, ?>> A navigate(Supplier<A> navigation, Supplier<A> deadEnd) {
+    return SoftNavigation.navigate(this::checkNavigation, this::getForProxy, navigation, deadEnd);
   }
 
 }

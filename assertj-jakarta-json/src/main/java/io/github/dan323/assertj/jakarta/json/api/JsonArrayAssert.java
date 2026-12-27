@@ -21,7 +21,9 @@ import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
+import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractListAssert;
 
 import jakarta.json.Json;
@@ -40,7 +42,7 @@ public class JsonArrayAssert extends AbstractListAssert<JsonArrayAssert, List<? 
   /// Creates a new assertion for the given JSON values.
   ///
   /// @param actual the actual value
-  protected JsonArrayAssert(final List<? extends JsonValue> actual) {
+  public JsonArrayAssert(final List<? extends JsonValue> actual) {
     super(actual, JsonArrayAssert.class);
   }
 
@@ -63,15 +65,17 @@ public class JsonArrayAssert extends AbstractListAssert<JsonArrayAssert, List<? 
   /// @throws NullPointerException if the pointer is `null`.
   /// @throws AssertionError if the actual value is `null`.
   /// @throws AssertionError if there is no value at the given pointer.
-  public JsonValueAssert at(String pointer) {
+  public final JsonValueAssert at(String pointer) {
     requireNonNull(pointer, "The JSON Pointer should not be null");
-    isNotNull();
-    JsonArray array = toJsonArray();
-    JsonPointer jsonPointer = Json.createPointer(pointer);
-    if (!jsonPointer.containsValue(array)) {
-      throw assertionError(shouldHaveValueAt(array, pointer));
-    }
-    return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(array)));
+    return navigate(() -> {
+      isNotNull();
+      JsonArray array = toJsonArray();
+      JsonPointer jsonPointer = Json.createPointer(pointer);
+      if (!jsonPointer.containsValue(array)) {
+        throw assertionError(shouldHaveValueAt(array, pointer));
+      }
+      return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(array)));
+    }, () -> new JsonValueAssert(null));
   }
 
   /// Verifies that the actual value has the given type.
@@ -155,7 +159,7 @@ public class JsonArrayAssert extends AbstractListAssert<JsonArrayAssert, List<? 
 
   @Override
   protected JsonValueAssert toAssert(JsonValue value, String description) {
-    return new JsonValueAssert(value).as(description);
+    return getForProxy(new JsonValueAssert(value)).as(description);
   }
 
   @Override
@@ -163,6 +167,44 @@ public class JsonArrayAssert extends AbstractListAssert<JsonArrayAssert, List<? 
     List<JsonValue> values = new ArrayList<>();
     iterable.forEach(values::add);
     return new JsonArrayAssert(values);
+  }
+
+  // assertj-core passes these on in arrays of Object, which soft assertions cannot cast to the element type
+  @Override
+  public JsonArrayAssert containsExactlyElementsOf(Iterable<? extends JsonValue> iterable) {
+    return containsExactly(toTypedArray(iterable));
+  }
+
+  @Override
+  public JsonArrayAssert containsExactlyInAnyOrderElementsOf(Iterable<? extends JsonValue> iterable) {
+    return containsExactlyInAnyOrder(toTypedArray(iterable));
+  }
+
+  @Override
+  public JsonArrayAssert containsOnlyElementsOf(Iterable<? extends JsonValue> iterable) {
+    return containsOnly(toTypedArray(iterable));
+  }
+
+  @Override
+  public JsonArrayAssert hasSameElementsAs(Iterable<? extends JsonValue> iterable) {
+    return containsOnly(toTypedArray(iterable));
+  }
+
+  @Override
+  public JsonArrayAssert containsOnlyOnceElementsOf(Iterable<? extends JsonValue> iterable) {
+    return containsOnlyOnce(toTypedArray(iterable));
+  }
+
+  @Override
+  public JsonArrayAssert containsAnyElementsOf(Iterable<? extends JsonValue> iterable) {
+    return containsAnyOf(toTypedArray(iterable));
+  }
+
+  private JsonValue[] toTypedArray(Iterable<? extends JsonValue> iterable) {
+    requireNonNull(iterable, "The iterable to compare actual with should not be null");
+    var elements = new ArrayList<JsonValue>();
+    iterable.forEach(elements::add);
+    return elements.toArray(JsonValue[]::new);
   }
 
   // filtering methods produce plain lists, which JSON Pointer cannot navigate
@@ -173,6 +215,27 @@ public class JsonArrayAssert extends AbstractListAssert<JsonArrayAssert, List<? 
     var builder = Json.createArrayBuilder();
     actual.forEach(builder::add);
     return builder.build();
+  }
+
+  /// Runs the checks of a navigation. Soft assertions intercept this method to collect their failure.
+  ///
+  /// @param check the checks and the navigation.
+  protected void checkNavigation(Runnable check) {
+    check.run();
+  }
+
+  /// Returns the assertions navigated to. Soft assertions intercept this method, named as `assertj-core` requires, to
+  /// make them soft.
+  ///
+  /// @param <A> the type of the assertions
+  /// @param assertion the assertions navigated to.
+  /// @return the assertions.
+  protected <A extends AbstractAssert<?, ?>> A getForProxy(A assertion) {
+    return assertion;
+  }
+
+  private <A extends AbstractAssert<?, ?>> A navigate(Supplier<A> navigation, Supplier<A> deadEnd) {
+    return SoftNavigation.navigate(this::checkNavigation, this::getForProxy, navigation, deadEnd);
   }
 
 }

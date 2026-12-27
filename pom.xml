@@ -151,6 +151,15 @@
               <breakBuildBasedOnSemanticVersioningForMajorVersionZero>true</breakBuildBasedOnSemanticVersioningForMajorVersionZero>
               <!-- a new module has no release to compare with -->
               <ignoreMissingOldVersion>true</ignoreMissingOldVersion>
+              <!-- accepted for 0.2.0, as soft assertions need final navigation methods: remove after that release -->
+              <overrideCompatibilityChangeParameters>
+                <overrideCompatibilityChangeParameter>
+                  <compatibilityChange>METHOD_NOW_FINAL</compatibilityChange>
+                  <binaryCompatible>true</binaryCompatible>
+                  <sourceCompatible>true</sourceCompatible>
+                  <semanticVersionLevel>PATCH</semanticVersionLevel>
+                </overrideCompatibilityChangeParameter>
+              </overrideCompatibilityChangeParameters>
             </parameter>
           </configuration>
           <executions>

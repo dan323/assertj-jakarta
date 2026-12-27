@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.ws.rs.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.ws.rs.api.InstanceOfAssertFactories.RESPONSE;
 import static org.assertj.core.api.InstanceOfAssertFactories.list;
+import io.github.dan323.assertj.jakarta.ws.rs.api.WsRsSoftAssertions;
 // end::imports[]
 
 import java.net.URI;
@@ -118,6 +119,18 @@ class JakartaWsRsAssertionsExample {
     assertThat(actual).asInstanceOf(RESPONSE)
                       .hasStatus(204);
     // end::factory[]
+  }
+
+  @Test
+  void softAssertions() {
+    // tag::soft[]
+    Response response = Response.ok("Ada").build();
+
+    WsRsSoftAssertions.assertSoftly(softly -> {
+      softly.assertThat(response).hasStatus(200);
+      softly.assertThat(response).entity(String.class).isEqualTo("Ada");
+    });
+    // end::soft[]
   }
 
 }

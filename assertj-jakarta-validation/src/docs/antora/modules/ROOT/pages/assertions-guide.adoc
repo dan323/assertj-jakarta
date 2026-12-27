@@ -102,6 +102,31 @@ Such a value is only accepted by the `assertThat` of `org.assertj.core.api.Asser
 include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=factory,indent=0]
 ----
 
+[[soft-assertions]]
+== Soft assertions
+
+Since 0.2.0.
+Soft assertions run every check and report all the failures together.
+Use `ValidationSoftAssertions`, which also offers the soft assertions of `assertj-core`, or `ValidationBDDSoftAssertions`, whose entry points are named `then`.
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=soft,indent=0]
+----
+
+To have the soft assertions of several modules in one class, extend `org.assertj.core.api.SoftAssertions` and implement `ValidationSoftAssertionsProvider` and the providers of the other modules.
+
+A failed navigation is reported once, and the assertions of this library chained after it report nothing.
+Methods of `assertj-core` which navigate further, such as `extracting` or `first`, can still throw when chained after it.
+
+When the module is used on the module path, soft assertions also need these JVM options:
+
+[source]
+----
+--add-reads org.assertj.core=io.github.dan323.assertj.jakarta.validation
+--add-exports org.assertj.core/org.assertj.core.api.recursive.assertion=io.github.dan323.assertj.jakarta.validation
+----
+
 [[javadoc]]
 == Javadoc
 

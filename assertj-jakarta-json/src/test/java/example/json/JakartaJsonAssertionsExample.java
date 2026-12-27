@@ -21,6 +21,7 @@ package example.json;
 import static org.assertj.core.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.json.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.json.api.InstanceOfAssertFactories.JSON_VALUE;
+import io.github.dan323.assertj.jakarta.json.api.JsonSoftAssertions;
 // end::imports[]
 
 import java.io.StringReader;
@@ -96,6 +97,18 @@ class JakartaJsonAssertionsExample {
     assertThat(actual).asInstanceOf(JSON_VALUE)
                       .isString("Ada");
     // end::factory[]
+  }
+
+  @Test
+  void softAssertions() {
+    // tag::soft[]
+    var user = Json.createObjectBuilder().add("name", "Ada").add("age", 36).build();
+
+    JsonSoftAssertions.assertSoftly(softly -> {
+      softly.assertThat(user).at("/name").isString("Ada");
+      softly.assertThat(user).at("/age").isNumber(36);
+    });
+    // end::soft[]
   }
 
 }

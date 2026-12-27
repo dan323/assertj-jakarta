@@ -17,6 +17,9 @@ package io.github.dan323.assertj.jakarta.ws.rs.api;
 
 import static io.github.dan323.assertj.jakarta.ws.rs.api.AssertionStates.withStateOf;
 
+import java.util.function.Supplier;
+
+import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractThrowableAssert;
 
 import jakarta.ws.rs.WebApplicationException;
@@ -32,7 +35,7 @@ public class WebApplicationExceptionAssert
   /// Creates a new assertion for the given [WebApplicationException].
   ///
   /// @param actual the actual value
-  protected WebApplicationExceptionAssert(final WebApplicationException actual) {
+  public WebApplicationExceptionAssert(final WebApplicationException actual) {
     super(actual, WebApplicationExceptionAssert.class);
   }
 
@@ -52,9 +55,32 @@ public class WebApplicationExceptionAssert
   ///
   /// @return a new assertion object for the response.
   /// @throws AssertionError if the actual [WebApplicationException] is `null`.
-  public ResponseAssert response() {
-    isNotNull();
-    return withStateOf(info, new ResponseAssert(actual.getResponse()));
+  public final ResponseAssert response() {
+    return navigate(() -> {
+      isNotNull();
+      return withStateOf(info, new ResponseAssert(actual.getResponse()));
+    }, () -> new ResponseAssert(null));
+  }
+
+  /// Runs the checks of a navigation. Soft assertions intercept this method to collect their failure.
+  ///
+  /// @param check the checks and the navigation.
+  protected void checkNavigation(Runnable check) {
+    check.run();
+  }
+
+  /// Returns the assertions navigated to. Soft assertions intercept this method, named as `assertj-core` requires, to
+  /// make them soft.
+  ///
+  /// @param <A> the type of the assertions
+  /// @param assertion the assertions navigated to.
+  /// @return the assertions.
+  protected <A extends AbstractAssert<?, ?>> A getForProxy(A assertion) {
+    return assertion;
+  }
+
+  private <A extends AbstractAssert<?, ?>> A navigate(Supplier<A> navigation, Supplier<A> deadEnd) {
+    return SoftNavigation.navigate(this::checkNavigation, this::getForProxy, navigation, deadEnd);
   }
 
 }

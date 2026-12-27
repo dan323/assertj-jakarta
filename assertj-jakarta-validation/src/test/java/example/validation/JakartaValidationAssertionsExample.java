@@ -21,6 +21,7 @@ package example.validation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.validation.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.validation.api.InstanceOfAssertFactories.CONSTRAINT_VIOLATIONS;
+import io.github.dan323.assertj.jakarta.validation.api.ValidationSoftAssertions;
 // end::imports[]
 
 import java.util.Set;
@@ -95,6 +96,18 @@ class JakartaValidationAssertionsExample {
     assertThat(actual).asInstanceOf(CONSTRAINT_VIOLATIONS)
                       .hasViolation("name", NotBlank.class);
     // end::factory[]
+  }
+
+  @Test
+  void softAssertions() {
+    // tag::soft[]
+    var violations = validator.validate(new User("", "not an email"));
+
+    ValidationSoftAssertions.assertSoftly(softly -> {
+      softly.assertThat(violations).violation("name").hasConstraint(NotBlank.class);
+      softly.assertThat(violations).violation("email").hasInvalidValue("not an email");
+    });
+    // end::soft[]
   }
 
 }

@@ -17,6 +17,9 @@ package io.github.dan323.assertj.jakarta.validation.api;
 
 import static io.github.dan323.assertj.jakarta.validation.api.AssertionStates.withStateOf;
 
+import java.util.function.Supplier;
+
+import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractThrowableAssert;
 
 import jakarta.validation.ConstraintViolation;
@@ -33,7 +36,7 @@ public class ConstraintViolationExceptionAssert
   /// Creates a new assertion for the given [ConstraintViolationException].
   ///
   /// @param actual the actual value
-  protected ConstraintViolationExceptionAssert(final ConstraintViolationException actual) {
+  public ConstraintViolationExceptionAssert(final ConstraintViolationException actual) {
     super(actual, ConstraintViolationExceptionAssert.class);
   }
 
@@ -54,10 +57,33 @@ public class ConstraintViolationExceptionAssert
   /// @return a new assertion object for the constraint violations.
   /// @throws AssertionError if the actual [ConstraintViolationException] is `null`.
   @SuppressWarnings("unchecked") // the exception does not keep the bean type
-  public ConstraintViolationsAssert<Object> constraintViolations() {
-    isNotNull();
-    Iterable<? extends ConstraintViolation<Object>> violations = (Iterable<? extends ConstraintViolation<Object>>) (Iterable<?>) actual.getConstraintViolations();
-    return withStateOf(info, new ConstraintViolationsAssert<>(violations));
+  public final ConstraintViolationsAssert<Object> constraintViolations() {
+    return navigate(() -> {
+      isNotNull();
+      Iterable<? extends ConstraintViolation<Object>> violations = (Iterable<? extends ConstraintViolation<Object>>) (Iterable<?>) actual.getConstraintViolations();
+      return withStateOf(info, new ConstraintViolationsAssert<>(violations));
+    }, () -> new ConstraintViolationsAssert<>(null));
+  }
+
+  /// Runs the checks of a navigation. Soft assertions intercept this method to collect their failure.
+  ///
+  /// @param check the checks and the navigation.
+  protected void checkNavigation(Runnable check) {
+    check.run();
+  }
+
+  /// Returns the assertions navigated to. Soft assertions intercept this method, named as `assertj-core` requires, to
+  /// make them soft.
+  ///
+  /// @param <A> the type of the assertions
+  /// @param assertion the assertions navigated to.
+  /// @return the assertions.
+  protected <A extends AbstractAssert<?, ?>> A getForProxy(A assertion) {
+    return assertion;
+  }
+
+  private <A extends AbstractAssert<?, ?>> A navigate(Supplier<A> navigation, Supplier<A> deadEnd) {
+    return SoftNavigation.navigate(this::checkNavigation, this::getForProxy, navigation, deadEnd);
   }
 
 }

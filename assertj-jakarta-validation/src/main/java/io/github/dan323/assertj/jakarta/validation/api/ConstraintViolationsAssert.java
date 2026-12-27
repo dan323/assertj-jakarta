@@ -26,12 +26,15 @@ import static io.github.dan323.assertj.jakarta.validation.error.ShouldNotHaveVio
 import static java.util.Objects.requireNonNull;
 
 import java.lang.annotation.Annotation;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractIterableAssert;
 
 import jakarta.validation.ConstraintViolation;
@@ -48,7 +51,7 @@ public class ConstraintViolationsAssert<T> extends
   /// Creates a new assertion for the given constraint violations.
   ///
   /// @param actual the actual value
-  protected ConstraintViolationsAssert(final Iterable<? extends ConstraintViolation<T>> actual) {
+  public ConstraintViolationsAssert(final Iterable<? extends ConstraintViolation<T>> actual) {
     super(actual, ConstraintViolationsAssert.class);
   }
 
@@ -207,19 +210,21 @@ public class ConstraintViolationsAssert<T> extends
   /// @throws NullPointerException if an argument is `null`.
   /// @throws AssertionError if the actual constraint violations are `null`.
   /// @throws AssertionError if no violation or more than one matches.
-  public ConstraintViolationAssert<T> violation(String path) {
+  public final ConstraintViolationAssert<T> violation(String path) {
     requireNonNull(path, "The path to look for should not be null");
-    isNotNull();
-    List<ConstraintViolation<T>> found = StreamSupport.stream(actual.spliterator(), false)
-                                                      .filter(violation -> isAt(violation, path))
-                                                      .collect(Collectors.toList());
-    if (found.isEmpty()) {
-      throw assertionError(shouldHaveViolationAt(actual, path));
-    }
-    if (found.size() > 1) {
-      throw assertionError(shouldHaveSingleViolation(actual, path, found));
-    }
-    return withStateOf(info, new ConstraintViolationAssert<>(found.get(0)));
+    return navigate(() -> {
+      isNotNull();
+      List<ConstraintViolation<T>> found = StreamSupport.stream(actual.spliterator(), false)
+                                                        .filter(violation -> isAt(violation, path))
+                                                        .collect(Collectors.toList());
+      if (found.isEmpty()) {
+        throw assertionError(shouldHaveViolationAt(actual, path));
+      }
+      if (found.size() > 1) {
+        throw assertionError(shouldHaveSingleViolation(actual, path, found));
+      }
+      return withStateOf(info, new ConstraintViolationAssert<>(found.get(0)));
+    }, () -> new ConstraintViolationAssert<>(null));
   }
 
   /// Navigates to the only violation of the given constraint at the given property path.
@@ -242,30 +247,71 @@ public class ConstraintViolationsAssert<T> extends
   /// @throws NullPointerException if an argument is `null`.
   /// @throws AssertionError if the actual constraint violations are `null`.
   /// @throws AssertionError if no violation or more than one matches.
-  public ConstraintViolationAssert<T> violation(String path, Class<? extends Annotation> constraint) {
+  public final ConstraintViolationAssert<T> violation(String path, Class<? extends Annotation> constraint) {
     requireNonNull(path, "The path to look for should not be null");
     requireNonNull(constraint, "The constraint to look for should not be null");
-    isNotNull();
-    List<ConstraintViolation<T>> found = StreamSupport.stream(actual.spliterator(), false)
-                                                      .filter(violation -> isAt(violation, path) && isOf(violation, constraint))
-                                                      .collect(Collectors.toList());
-    if (found.isEmpty()) {
-      throw assertionError(shouldHaveViolation(actual, path, constraint));
-    }
-    if (found.size() > 1) {
-      throw assertionError(shouldHaveSingleViolation(actual, path, constraint, found));
-    }
-    return withStateOf(info, new ConstraintViolationAssert<>(found.get(0)));
+    return navigate(() -> {
+      isNotNull();
+      List<ConstraintViolation<T>> found = StreamSupport.stream(actual.spliterator(), false)
+                                                        .filter(violation -> isAt(violation, path) && isOf(violation, constraint))
+                                                        .collect(Collectors.toList());
+      if (found.isEmpty()) {
+        throw assertionError(shouldHaveViolation(actual, path, constraint));
+      }
+      if (found.size() > 1) {
+        throw assertionError(shouldHaveSingleViolation(actual, path, constraint, found));
+      }
+      return withStateOf(info, new ConstraintViolationAssert<>(found.get(0)));
+    }, () -> new ConstraintViolationAssert<>(null));
   }
 
   @Override
   protected ConstraintViolationAssert<T> toAssert(ConstraintViolation<T> value, String description) {
-    return new ConstraintViolationAssert<>(value).as(description);
+    return getForProxy(new ConstraintViolationAssert<>(value)).as(description);
   }
 
   @Override
   protected ConstraintViolationsAssert<T> newAbstractIterableAssert(Iterable<? extends ConstraintViolation<T>> iterable) {
     return new ConstraintViolationsAssert<>(iterable);
+  }
+
+  // assertj-core passes these on in arrays of Object, which soft assertions cannot cast to the element type
+  @Override
+  public ConstraintViolationsAssert<T> containsExactlyElementsOf(Iterable<? extends ConstraintViolation<T>> iterable) {
+    return containsExactly(toTypedArray(iterable));
+  }
+
+  @Override
+  public ConstraintViolationsAssert<T> containsExactlyInAnyOrderElementsOf(Iterable<? extends ConstraintViolation<T>> iterable) {
+    return containsExactlyInAnyOrder(toTypedArray(iterable));
+  }
+
+  @Override
+  public ConstraintViolationsAssert<T> containsOnlyElementsOf(Iterable<? extends ConstraintViolation<T>> iterable) {
+    return containsOnly(toTypedArray(iterable));
+  }
+
+  @Override
+  public ConstraintViolationsAssert<T> hasSameElementsAs(Iterable<? extends ConstraintViolation<T>> iterable) {
+    return containsOnly(toTypedArray(iterable));
+  }
+
+  @Override
+  public ConstraintViolationsAssert<T> containsOnlyOnceElementsOf(Iterable<? extends ConstraintViolation<T>> iterable) {
+    return containsOnlyOnce(toTypedArray(iterable));
+  }
+
+  @Override
+  public ConstraintViolationsAssert<T> containsAnyElementsOf(Iterable<? extends ConstraintViolation<T>> iterable) {
+    return containsAnyOf(toTypedArray(iterable));
+  }
+
+  @SuppressWarnings("unchecked") // there are no arrays of generic types
+  private ConstraintViolation<T>[] toTypedArray(Iterable<? extends ConstraintViolation<T>> iterable) {
+    requireNonNull(iterable, "The iterable to compare actual with should not be null");
+    var elements = new ArrayList<ConstraintViolation<T>>();
+    iterable.forEach(elements::add);
+    return elements.toArray((ConstraintViolation<T>[]) new ConstraintViolation<?>[0]);
   }
 
   private boolean isAt(ConstraintViolation<T> violation, String path) {
@@ -274,6 +320,27 @@ public class ConstraintViolationsAssert<T> extends
 
   private boolean isOf(ConstraintViolation<T> violation, Class<? extends Annotation> constraint) {
     return violation.getConstraintDescriptor().getAnnotation().annotationType() == constraint;
+  }
+
+  /// Runs the checks of a navigation. Soft assertions intercept this method to collect their failure.
+  ///
+  /// @param check the checks and the navigation.
+  protected void checkNavigation(Runnable check) {
+    check.run();
+  }
+
+  /// Returns the assertions navigated to. Soft assertions intercept this method, named as `assertj-core` requires, to
+  /// make them soft.
+  ///
+  /// @param <A> the type of the assertions
+  /// @param assertion the assertions navigated to.
+  /// @return the assertions.
+  protected <A extends AbstractAssert<?, ?>> A getForProxy(A assertion) {
+    return assertion;
+  }
+
+  private <A extends AbstractAssert<?, ?>> A navigate(Supplier<A> navigation, Supplier<A> deadEnd) {
+    return SoftNavigation.navigate(this::checkNavigation, this::getForProxy, navigation, deadEnd);
   }
 
 }

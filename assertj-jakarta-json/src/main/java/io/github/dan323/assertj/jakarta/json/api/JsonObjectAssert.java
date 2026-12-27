@@ -19,6 +19,9 @@ import static io.github.dan323.assertj.jakarta.json.api.AssertionStates.withStat
 import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveValueAt.shouldHaveValueAt;
 import static java.util.Objects.requireNonNull;
 
+import java.util.function.Supplier;
+
+import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractMapAssert;
 
 import jakarta.json.Json;
@@ -36,7 +39,7 @@ public class JsonObjectAssert extends AbstractMapAssert<JsonObjectAssert, JsonOb
   /// Creates a new assertion for the given [JsonObject].
   ///
   /// @param actual the actual value
-  protected JsonObjectAssert(final JsonObject actual) {
+  public JsonObjectAssert(final JsonObject actual) {
     super(actual, JsonObjectAssert.class);
   }
 
@@ -59,14 +62,16 @@ public class JsonObjectAssert extends AbstractMapAssert<JsonObjectAssert, JsonOb
   /// @throws NullPointerException if the pointer is `null`.
   /// @throws AssertionError if the actual value is `null`.
   /// @throws AssertionError if there is no value at the given pointer.
-  public JsonValueAssert at(String pointer) {
+  public final JsonValueAssert at(String pointer) {
     requireNonNull(pointer, "The JSON Pointer should not be null");
-    isNotNull();
-    JsonPointer jsonPointer = Json.createPointer(pointer);
-    if (!jsonPointer.containsValue(actual)) {
-      throw assertionError(shouldHaveValueAt(actual, pointer));
-    }
-    return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(actual)));
+    return navigate(() -> {
+      isNotNull();
+      JsonPointer jsonPointer = Json.createPointer(pointer);
+      if (!jsonPointer.containsValue(actual)) {
+        throw assertionError(shouldHaveValueAt(actual, pointer));
+      }
+      return withStateOf(info, new JsonValueAssert(jsonPointer.getValue(actual)));
+    }, () -> new JsonValueAssert(null));
   }
 
   /// Verifies that the actual value has the given type.
@@ -146,6 +151,38 @@ public class JsonObjectAssert extends AbstractMapAssert<JsonObjectAssert, JsonOb
 
   private JsonValueAssert asValue() {
     return withStateOf(info, new JsonValueAssert(actual));
+  }
+
+  // assertj-core passes these on in arrays of Object, which soft assertions cannot cast to the element type
+  @Override
+  public JsonObjectAssert containsKey(String key) {
+    return containsKeys(key);
+  }
+
+  @Override
+  public JsonObjectAssert doesNotContainKey(String key) {
+    return doesNotContainKeys(key);
+  }
+
+  /// Runs the checks of a navigation. Soft assertions intercept this method to collect their failure.
+  ///
+  /// @param check the checks and the navigation.
+  protected void checkNavigation(Runnable check) {
+    check.run();
+  }
+
+  /// Returns the assertions navigated to. Soft assertions intercept this method, named as `assertj-core` requires, to
+  /// make them soft.
+  ///
+  /// @param <A> the type of the assertions
+  /// @param assertion the assertions navigated to.
+  /// @return the assertions.
+  protected <A extends AbstractAssert<?, ?>> A getForProxy(A assertion) {
+    return assertion;
+  }
+
+  private <A extends AbstractAssert<?, ?>> A navigate(Supplier<A> navigation, Supplier<A> deadEnd) {
+    return SoftNavigation.navigate(this::checkNavigation, this::getForProxy, navigation, deadEnd);
   }
 
 }

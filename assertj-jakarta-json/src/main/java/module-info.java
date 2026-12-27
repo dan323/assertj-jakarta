@@ -22,4 +22,7 @@ module io.github.dan323.assertj.jakarta.json {
 
   exports io.github.dan323.assertj.jakarta.json.api;
   exports io.github.dan323.assertj.jakarta.json.error;
+
+  // lets soft assertions create their proxies
+  opens io.github.dan323.assertj.jakarta.json.api to org.assertj.core;
 }

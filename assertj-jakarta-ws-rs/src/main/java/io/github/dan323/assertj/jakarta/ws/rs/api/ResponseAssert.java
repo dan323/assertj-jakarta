@@ -33,6 +33,7 @@ import static java.util.Objects.requireNonNull;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.InstanceOfAssertFactory;
@@ -53,7 +54,7 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   /// Creates a new assertion for the given [Response].
   ///
   /// @param actual the actual value
-  protected ResponseAssert(final Response actual) {
+  public ResponseAssert(final Response actual) {
     super(actual, ResponseAssert.class);
   }
 
@@ -361,10 +362,12 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   /// @throws AssertionError if the actual [Response] is `null`.
   /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
   /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
-  public <T> ObjectAssert<T> entity(Class<T> type) {
+  public final <T> ObjectAssert<T> entity(Class<T> type) {
     requireNonNull(type, "The entity type should not be null");
-    hasEntity();
-    return withStateOf(info, new ObjectAssert<>(readEntity(type)));
+    return navigate(() -> {
+      hasEntity();
+      return withStateOf(info, new ObjectAssert<>(readEntity(type)));
+    }, () -> new ObjectAssert<>((T) null));
   }
 
   /// Verifies that the actual [Response] has an entity of the given generic type and navigates to it.
@@ -393,10 +396,12 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   /// @throws AssertionError if the actual [Response] is `null`.
   /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
   /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
-  public <T> ObjectAssert<T> entity(GenericType<T> type) {
+  public final <T> ObjectAssert<T> entity(GenericType<T> type) {
     requireNonNull(type, "The entity type should not be null");
-    hasEntity();
-    return withStateOf(info, new ObjectAssert<>(readEntity(type)));
+    return navigate(() -> {
+      hasEntity();
+      return withStateOf(info, new ObjectAssert<>(readEntity(type)));
+    }, () -> new ObjectAssert<>((T) null));
   }
 
   /// Verifies that the actual [Response] has an entity of the given type and navigates to the assertions created by
@@ -426,9 +431,14 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
   /// @throws AssertionError if the factory does not accept the entity.
   /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
-  public <T, A extends AbstractAssert<?, ?>> A entity(Class<T> type, InstanceOfAssertFactory<?, A> assertFactory) {
+  public final <T, A extends AbstractAssert<?, ?>> A entity(Class<T> type,
+                                                            InstanceOfAssertFactory<?, A> assertFactory) {
+    requireNonNull(type, "The entity type should not be null");
     requireNonNull(assertFactory, "The assert factory should not be null");
-    return as(entity(type), assertFactory);
+    return navigate(() -> {
+      hasEntity();
+      return as(new ObjectAssert<>(readEntity(type)), assertFactory);
+    }, () -> assertFactory.createAssert((Object) null));
   }
 
   /// Verifies that the actual [Response] has an entity of the given generic type and navigates to the assertions
@@ -459,14 +469,19 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   /// @throws AssertionError if the actual [Response] has no entity, or one built with another type.
   /// @throws AssertionError if the factory does not accept the entity.
   /// @throws jakarta.ws.rs.ProcessingException if a received entity cannot be converted to the type.
-  public <T, A extends AbstractAssert<?, ?>> A entity(GenericType<T> type, InstanceOfAssertFactory<?, A> assertFactory) {
+  public final <T, A extends AbstractAssert<?, ?>> A entity(GenericType<T> type,
+                                                            InstanceOfAssertFactory<?, A> assertFactory) {
+    requireNonNull(type, "The entity type should not be null");
     requireNonNull(assertFactory, "The assert factory should not be null");
-    return as(entity(type), assertFactory);
+    return navigate(() -> {
+      hasEntity();
+      return as(new ObjectAssert<>(readEntity(type)), assertFactory);
+    }, () -> assertFactory.createAssert((Object) null));
   }
 
   private <A extends AbstractAssert<?, ?>> A as(ObjectAssert<?> entity, InstanceOfAssertFactory<?, A> assertFactory) {
     // asInstanceOf does not pass on the whole state
-    return withStateOf(info, entity.asInstanceOf(assertFactory));
+    return withStateOf(info, withStateOf(info, entity).asInstanceOf(assertFactory));
   }
 
   private <T> T readEntity(Class<T> type) {
@@ -504,4 +519,26 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
                                        .toList();
     return matches.isEmpty() ? null : matches.stream().flatMap(List::stream).toList();
   }
+
+  /// Runs the checks of a navigation. Soft assertions intercept this method to collect their failure.
+  ///
+  /// @param check the checks and the navigation.
+  protected void checkNavigation(Runnable check) {
+    check.run();
+  }
+
+  /// Returns the assertions navigated to. Soft assertions intercept this method, named as `assertj-core` requires, to
+  /// make them soft.
+  ///
+  /// @param <A> the type of the assertions
+  /// @param assertion the assertions navigated to.
+  /// @return the assertions.
+  protected <A extends AbstractAssert<?, ?>> A getForProxy(A assertion) {
+    return assertion;
+  }
+
+  private <A extends AbstractAssert<?, ?>> A navigate(Supplier<A> navigation, Supplier<A> deadEnd) {
+    return SoftNavigation.navigate(this::checkNavigation, this::getForProxy, navigation, deadEnd);
+  }
+
 }

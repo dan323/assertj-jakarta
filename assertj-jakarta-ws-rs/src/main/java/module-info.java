@@ -22,4 +22,7 @@ module io.github.dan323.assertj.jakarta.ws.rs {
 
   exports io.github.dan323.assertj.jakarta.ws.rs.api;
   exports io.github.dan323.assertj.jakarta.ws.rs.error;
+
+  // lets soft assertions create their proxies
+  opens io.github.dan323.assertj.jakarta.ws.rs.api to org.assertj.core;
 }
