@@ -1,0 +1,5 @@
+* xref:index.adoc[]
+* xref:assertions-guide.adoc[]
+* xref:dependency-metadata.adoc[]
+* {assertj-jakarta-mail-javadoc}/index.html[Javadoc]
+* xref:release-notes.adoc[]

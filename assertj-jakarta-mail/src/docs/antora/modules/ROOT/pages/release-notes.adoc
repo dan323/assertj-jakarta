@@ -1,0 +1,4 @@
+= Release Notes
+
+The changes of each release are listed in the https://github.com/dan323/assertj-jakarta/releases[GitHub releases].
+All modules are released together, with the same version.

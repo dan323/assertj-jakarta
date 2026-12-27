@@ -17,6 +17,7 @@
     <module>assertj-jakarta-validation-tests</module>
     <module>assertj-jakarta-json-tests</module>
     <module>assertj-jakarta-ws-rs-tests</module>
+    <module>assertj-jakarta-mail-tests</module>
     <module>assertj-jakarta-osgi-tests</module>
   </modules>
 

@@ -1,0 +1,189 @@
+= Assertions Guide
+
+This section describes the assertions provided by AssertJ Jakarta Mail.
+
+== Subject
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasSubject(java.lang.String)[`hasSubject`]
+|Verifies the subject.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasNoSubject()[`hasNoSubject`]
+|Verifies that there is no subject.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#subject()[`subject`]
+|Navigates to the subject, as `String` assertions.
+|===
+
+[source,java]
+----
+include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=message,indent=0]
+----
+
+== Sender and recipients
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasFrom(java.lang.String\...)[`hasFrom`]
+|Verifies the authors.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasSender(java.lang.String)[`hasSender`]
+|Verifies the address of the `Sender` header.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasReplyTo(java.lang.String\...)[`hasReplyTo`]
+|Verifies where the replies go: to the authors without a `Reply-To` header.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasRecipients(jakarta.mail.Message.RecipientType,java.lang.String\...)[`hasRecipients`]
+|Verifies the recipients of the given type.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasTo(java.lang.String\...)[`hasTo`]
+|Verifies the `TO` recipients.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasCc(java.lang.String\...)[`hasCc`]
+|Verifies the `CC` recipients.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasBcc(java.lang.String\...)[`hasBcc`]
+|Verifies the `BCC` recipients.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#from()[`from`]
+|Navigates to the authors.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#recipients(jakarta.mail.Message.RecipientType)[`recipients`]
+|Navigates to the recipients of the given type.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#allRecipients()[`allRecipients`]
+|Navigates to the recipients of all types.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#replyTo()[`replyTo`]
+|Navigates to the addresses the replies go to.
+|===
+
+The expected lists must be complete, in any order.
+Addresses are compared by their email address only, ignoring the case and the display name.
+
+[source,java]
+----
+include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=addresses,indent=0]
+----
+
+== Content
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasContentType(java.lang.String)[`hasContentType`]
+|Verifies the MIME type, ignoring parameters.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#textContent()[`textContent`]
+|Navigates to the text content, as `String` assertions.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#htmlContent()[`htmlContent`]
+|Navigates to the HTML content, as `String` assertions.
+|===
+
+The text and HTML contents are the first `text/plain` and `text/html` parts of the message, searching nested multiparts and skipping attachments.
+
+[source,java]
+----
+include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=content,indent=0]
+----
+
+== Attachments
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasAttachment(java.lang.String)[`hasAttachment`]
+|Verifies that there is an attachment with the given file name.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasNoAttachments()[`hasNoAttachments`]
+|Verifies that there are no attachments.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#attachmentNames()[`attachmentNames`]
+|Navigates to the file names of the attachments.
+|===
+
+An attachment is a part with the `attachment` disposition.
+
+[source,java]
+----
+include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=attachments,indent=0]
+----
+
+== Headers
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasHeader(java.lang.String)[`hasHeader`]
+|Verifies that there is the header.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasHeader(java.lang.String,java.lang.String)[`hasHeader`]
+|Verifies that the header has the value.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#doesNotHaveHeader(java.lang.String)[`doesNotHaveHeader`]
+|Verifies that there is no such header.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#header(java.lang.String)[`header`]
+|Navigates to the values of the header.
+|===
+
+[source,java]
+----
+include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=headers,indent=0]
+----
+
+== Date and flags
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#sentDate()[`sentDate`]
+|Navigates to the sent date, as `Instant` assertions.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/MessageAssert.html#hasFlag(jakarta.mail.Flags.Flag)[`hasFlag`]
+|Verifies that a system flag is set.
+|===
+
+== Addresses
+
+`from()`, `recipients(type)`, `allRecipients()` and `replyTo()` offer all the `List` assertions on the email addresses, and:
+
+[%autowidth]
+|===
+|Assertion |Description
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressesAssert.html#containsAddresses(java.lang.String\...)[`containsAddresses`]
+|Verifies that the addresses contain the given ones, ignoring the case.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressesAssert.html#containsOnlyAddresses(java.lang.String\...)[`containsOnlyAddresses`]
+|Verifies that the addresses are exactly the given ones, in any order and ignoring the case.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/AddressesAssert.html#displayNames()[`displayNames`]
+|Navigates to the display names.
+|===
+
+[[asinstanceof]]
+== Type-specific assertions with asInstanceOf
+
+When the object under test is declared with a less specific type, pass a factory from `InstanceOfAssertFactories` to `asInstanceOf`.
+Such a value is only accepted by the `assertThat` of `org.assertj.core.api.Assertions`, so import it too.
+
+[source,java]
+----
+include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=factory,indent=0]
+----
+
+[[javadoc]]
+== Javadoc
+
+The Javadoc for AssertJ Jakarta Mail API is {assertj-jakarta-mail-javadoc}/index.html[here].

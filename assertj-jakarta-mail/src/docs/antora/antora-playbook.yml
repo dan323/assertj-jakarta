@@ -1,0 +1,27 @@
+antora:
+  extensions:
+    - '@antora/collector-extension'
+    - '@springio/antora-extensions/root-attachments-extension'
+site:
+  title: AssertJ Jakarta Docs
+  start_page: assertj-jakarta-mail::index.adoc
+content:
+  sources:
+    - url: ./../../../.. # the local repository, relative to this playbook
+      branches: HEAD # use the worktree so that uncommitted changes are included
+      tags: [ 'v{0..99}.{0..99}.{0..99}', '!v0.1.0' ] # the released versions, as vX.Y.Z (Antora has no [0-9])
+      start_path: assertj-jakarta-mail/src/docs/antora
+      edit_url: 'https://github.com/dan323/assertj-jakarta/edit/main/{path}'
+urls:
+  latest_prerelease_version_segment: latest-snapshot # the path of the guide of main
+  latest_version_segment: latest-snapshot # until the first release, removed by the release workflow
+runtime:
+  log:
+    failure_level: warn
+ui:
+  bundle:
+    # a fixed version, as antora/ui replaces one of its files
+    url: https://github.com/assertj/antora-ui/releases/download/20261227-130938/ui-bundle.zip
+  supplemental_files: ./../../../../antora/ui
+output:
+  dir: ./../../../target/site

@@ -31,6 +31,11 @@
         <artifactId>assertj-jakarta-ws-rs</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <dependency>
+        <groupId>io.github.dan323</groupId>
+        <artifactId>assertj-jakarta-mail</artifactId>
+        <version>${project.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 

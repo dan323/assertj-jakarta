@@ -54,7 +54,7 @@ class OsgiResolution_IT {
       framework.adapt(FrameworkWiring.class).resolveBundles(bundles);
       // THEN
       List<Bundle> modules = bundles.stream().filter(bundle -> bundle.getSymbolicName().startsWith(PREFIX)).toList();
-      then(modules).hasSize(3);
+      then(modules).hasSize(4);
       for (Bundle module : modules) {
         // start() explains why a bundle cannot be resolved
         module.start();

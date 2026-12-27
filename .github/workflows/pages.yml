@@ -39,12 +39,12 @@ jobs:
         with:
           node-version: '26'
       - name: Generate documentation
-        run: ./mvnw $MAVEN_ARGS -pl assertj-jakarta-validation,assertj-jakarta-json,assertj-jakarta-ws-rs antora -Dnode.executable=node
+        run: ./mvnw $MAVEN_ARGS -pl assertj-jakarta-validation,assertj-jakarta-json,assertj-jakarta-ws-rs,assertj-jakarta-mail antora -Dnode.executable=node
       - name: Assemble the site
         run: |
           mkdir _site
           cp antora/site/index.html _site/
-          for module in validation json ws-rs; do
+          for module in validation json ws-rs mail; do
             cp -R "assertj-jakarta-$module/target/site" "_site/$module"
           done
       - name: Upload the site
