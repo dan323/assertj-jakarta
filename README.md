@@ -43,6 +43,7 @@ See [releasing](RELEASING.md) for how releases are made.
 | assertj-jakarta | AssertJ          | Jakarta EE |
 |-----------------|------------------|------------|
 | 0.1.x           | 3.19.0 to 3.27.7 | 10 and 11  |
+| 0.2.x           | 3.19.0 to 3.27.7 | 10 and 11  |
 
 Java 17 or later is required.
 `assertj-jakarta-mail` is new in 0.2.0, and requires Jakarta Mail 2.1.

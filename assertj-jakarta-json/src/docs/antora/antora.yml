@@ -6,7 +6,7 @@ nav:
 ext:
   collector:
     - run:
-        - command: ./mvnw -q -pl assertj-jakarta-json io.spring.maven.antora:antora-component-version-maven-plugin:antora-component-version resources:copy-resources@antora-resources
+        - command: ./mvnw -q -pl assertj-jakarta-json io.spring.maven.antora:antora-component-version-maven-plugin:antora-component-version build-helper:regex-property@documented-version resources:copy-resources@antora-resources
           local: true
         # The compile phase is required due to https://github.com/apache/maven-javadoc-plugin/issues/1118
         - command: ./mvnw -q -pl assertj-jakarta-json -am compile javadoc:javadoc

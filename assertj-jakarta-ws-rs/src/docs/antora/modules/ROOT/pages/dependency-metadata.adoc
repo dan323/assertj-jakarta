@@ -32,6 +32,10 @@ To keep the versions of several AssertJ Jakarta modules aligned, import the BOM 
 |0.1.x
 |3.19.0 to 3.27.7
 |10 and 11
+
+|0.2.x
+|3.19.0 to 3.27.7
+|10 and 11
 |===
 
 Java 17 or later is required.

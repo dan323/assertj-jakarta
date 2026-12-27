@@ -6,7 +6,7 @@ asciidoc:
     idseparator: '-'
     tabsize: '3'
     source-indent: '0'
-    # the module has no release before this one
+    # the first release has no earlier one to show: the release workflow changes this and removes this comment
     assertj-jakarta-version: '${project.version}'
     assertj-core-javadoc: 'https://javadoc.io/doc/org.assertj/assertj-core/${assertj.version}'
     assertj-jakarta-mail-javadoc: 'xref:attachment$api'

@@ -60,6 +60,7 @@ jobs:
           sed -i "s|<version>[0-9][^<]*</version>|<version>$version</version>|" README.md
           # a module with a release has its guide of main under latest-snapshot without this setting
           sed -i '/# until the first release, removed by the release workflow$/d' */src/docs/antora/antora-playbook.yml
+          sed -i -e '/# the first release has no earlier one to show/d' -e "/assertj-jakarta-version:/s|project\.version|assertj-jakarta.documented.version|" */src/docs/antora-resources/antora.yml
           git commit -am "Document version $version"
           git push origin HEAD:main
           # a push made with the token of the workflow does not start other workflows
