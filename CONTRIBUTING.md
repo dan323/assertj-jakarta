@@ -2,7 +2,7 @@
 
 Thank you for your interest in AssertJ Jakarta!
 
-This is a community project which is meant to be proposed to AssertJ, so it follows [AssertJ's contribution guidelines](https://github.com/assertj/assertj/blob/main/CONTRIBUTING.md) closely.
+This is a community extension of AssertJ, and it follows [AssertJ's contribution guidelines](https://github.com/assertj/assertj/blob/main/CONTRIBUTING.md) closely.
 To make your pull request easy to review, please note the following guidelines, including the legal contributor agreement.
 
 ## Proposing an assertion

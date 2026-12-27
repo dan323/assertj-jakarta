@@ -47,10 +47,11 @@ Java 17 or later is required.
 AssertJ 4 is not supported yet ([#17](https://github.com/dan323/assertj-jakarta/issues/17)).
 OSGi containers, such as Eclipse, are stricter: they need AssertJ 3.27 and Jakarta EE 11.
 
-## Contributing to AssertJ
+## Relation to AssertJ
 
-The goal is to propose these modules to the AssertJ project. They follow its formatter, import order, license header and error message conventions.
-On acceptance, the `io.github.dan323` group id and packages would move to `org.assertj`.
+This is a community extension, not part of the AssertJ organization.
+The AssertJ team [prefers that it stays one](https://github.com/orgs/assertj/discussions/4595) for now.
+The modules follow AssertJ's formatter, import order, license header and error message conventions.
 
 ## Layout
 
