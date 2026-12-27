@@ -21,13 +21,16 @@ package example.wsrs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.ws.rs.api.Assertions.assertThat;
 import static io.github.dan323.assertj.jakarta.ws.rs.api.InstanceOfAssertFactories.RESPONSE;
+import static org.assertj.core.api.InstanceOfAssertFactories.list;
 // end::imports[]
 
 import java.net.URI;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
@@ -81,6 +84,19 @@ class JakartaWsRsAssertionsExample {
                         .entity(String.class)
                         .isEqualTo("Ada");
     // end::entity[]
+  }
+
+  record User(String name) {}
+
+  @Test
+  void genericEntity() {
+    // tag::generic-entity[]
+    Response response = Response.ok(List.of(new User("Ada"), new User("Grace"))).build();
+
+    assertThat(response).entity(new GenericType<List<User>>() {}, list(User.class))
+                        .extracting(User::name)
+                        .containsExactly("Ada", "Grace");
+    // end::generic-entity[]
   }
 
   @Test

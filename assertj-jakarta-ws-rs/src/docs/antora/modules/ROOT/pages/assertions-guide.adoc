@@ -71,6 +71,18 @@ include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=more-r
 
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#entity(java.lang.Class)[`entity`]
 |Verifies that the actual `Response` has an entity of the given type and navigates to it.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#entity(jakarta.ws.rs.core.GenericType)[`entity`]
+|Verifies that the actual `Response` has an entity of the given generic type and navigates to it.
+Since 0.2.0.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#entity(java.lang.Class,org.assertj.core.api.InstanceOfAssertFactory)[`entity`]
+|Same as `entity(Class)`, returning the assertions created by the factory.
+Since 0.2.0.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#entity(jakarta.ws.rs.core.GenericType,org.assertj.core.api.InstanceOfAssertFactory)[`entity`]
+|Same as `entity(GenericType)`, returning the assertions created by the factory.
+Since 0.2.0.
 |===
 
 A response built on the server returns its entity as is, while the entity of a response received by a client is read from its stream.
@@ -79,6 +91,14 @@ Call `bufferEntity()` first to read it more than once.
 [source,java]
 ----
 include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=entity,indent=0]
+----
+
+For a generic type such as `List<User>`, pass a `GenericType`, with a factory to get the assertions of that type.
+The type arguments of an entity which is already an object cannot be checked, only its raw type.
+
+[source,java]
+----
+include::example$java/example/wsrs/JakartaWsRsAssertionsExample.java[tags=generic-entity,indent=0]
 ----
 
 == WebApplicationException
