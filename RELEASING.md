@@ -29,6 +29,15 @@ Enable snapshots for the namespace in the Central Portal, then let every push to
 gh variable set PUBLISH_SNAPSHOTS --body true
 ```
 
+## Major versions
+
+Minor and patch releases must be binary compatible with the previous release, or the build fails.
+Before merging a breaking change, set the version to the next major one, in the same pull request or an earlier one:
+
+```shell
+./mvnw versions:set -DnewVersion=<major>.0.0-SNAPSHOT -DgenerateBackupPoms=false
+```
+
 ## Releases
 
 Run the workflow on `main`:
