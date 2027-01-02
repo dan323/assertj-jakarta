@@ -81,6 +81,14 @@ class JsonValueAssert_doesNotContainKeys_Test {
   }
 
   @Test
+  void should_pass_if_no_keys_are_given() {
+    // GIVEN
+    JsonValue actual = Json.createObjectBuilder().add("name", "Ada").build();
+    // WHEN/THEN
+    assertThat(actual).doesNotContainKeys();
+  }
+
+  @Test
   void should_fail_if_keys_is_null() {
     // GIVEN
     JsonValue actual = Json.createObjectBuilder().add("name", "Ada").build();
