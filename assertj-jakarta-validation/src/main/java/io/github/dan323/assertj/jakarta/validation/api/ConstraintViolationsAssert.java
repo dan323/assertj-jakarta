@@ -40,6 +40,19 @@ import jakarta.validation.ConstraintViolation;
 ///
 /// To create an instance of this class, invoke [Assertions#assertThat(java.util.Set)].
 ///
+/// The property paths given to these assertions are compared as text with the whole of `getPropertyPath().toString()`.
+/// The validation provider writes that text, including nodes for the elements of containers.
+/// With Hibernate Validator, the path of an invalid element of a `List<@NotBlank String> tags` is `tags[0].<list element>`,
+/// which `tags[0]` does not match:
+///
+/// ```java
+/// // this assertion succeeds
+/// assertThat(violations).hasViolation("tags[0].<list element>");
+///
+/// // this assertion fails
+/// assertThat(violations).hasViolation("tags[0]");
+/// ```
+///
 /// @param <T> the type of the validated bean
 /// @author dan323
 public class ConstraintViolationsAssert<T> extends

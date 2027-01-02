@@ -23,11 +23,14 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.util.FailureMessages.actualIsNull;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Valid;
 import jakarta.validation.Validation;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -35,6 +38,22 @@ import jakarta.validation.constraints.NotBlank;
 class ConstraintViolationsAssert_hasViolation_Test {
 
   record User(@NotBlank String name, @Email String email) {
+  }
+
+  record Inner(@NotBlank String x) {
+  }
+
+  record Containers(List<@NotBlank String> tags, Map<String, @NotBlank String> map, List<@Valid Inner> inners) {
+  }
+
+  record Sets(Set<@NotBlank String> labels, Set<@Valid Inner> inners) {
+  }
+
+  static class Greeter {
+
+    void greet(@NotBlank String name) {
+      // only its constraints matter
+    }
   }
 
   @Test
@@ -131,6 +150,74 @@ class ConstraintViolationsAssert_hasViolation_Test {
     var thrown = catchThrowable(() -> assertThat(violations).hasViolation((String) null));
     // THEN
     then(thrown).isInstanceOf(NullPointerException.class).hasMessage("The path to look for should not be null");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_list_element() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Containers(List.of(""), Map.of(), List.of()));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("tags[0].<list element>");
+  }
+
+  @Test
+  void should_fail_if_the_path_of_a_list_element_is_incomplete() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Containers(List.of(""), Map.of(), List.of()));
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(violations).hasViolation("tags[0]"));
+    // THEN
+    then(assertionError).hasMessage(shouldHaveViolationAt(violations, "tags[0]").create());
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_map_value() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Containers(List.of(), Map.of("k", ""), List.of()));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("map[k].<map value>");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_nested_bean_in_a_list() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Containers(List.of(), Map.of(), List.of(new Inner(""))));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("inners[0].x");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_set_element() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Sets(Set.of(""), Set.of()));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("labels[].<iterable element>");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_nested_bean_in_a_set() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Sets(Set.of(), Set.of(new Inner(""))));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("inners[].x");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_method_parameter() throws NoSuchMethodException {
+    // GIVEN
+    var method = Greeter.class.getDeclaredMethod("greet", String.class);
+    var violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables()
+                               .validateParameters(new Greeter(), method, new Object[] { "" });
+    // The parameter is only named if the class is compiled with -parameters
+    var parameter = method.getParameters()[0].getName();
+    // WHEN/THEN
+    assertThat(violations).hasViolation("greet." + parameter);
   }
 
 }
