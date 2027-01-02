@@ -14,6 +14,14 @@ This section describes the assertions provided by AssertJ Jakarta RESTful Web Se
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasStatus(jakarta.ws.rs.core.Response.Status)[`hasStatus`]
 |Verifies that the actual `Response` has the given status.
 
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#doesNotHaveStatus(int)[`doesNotHaveStatus`]
+|Verifies that the actual `Response` does not have the given status code.
+Since 0.2.0.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#doesNotHaveStatus(jakarta.ws.rs.core.Response.Status)[`doesNotHaveStatus`]
+|Verifies that the actual `Response` does not have the given status.
+Since 0.2.0.
+
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasMediaType(jakarta.ws.rs.core.MediaType)[`hasMediaType`]
 |Verifies that the actual `Response` has the given media type, ignoring parameters such as `charset`.
 
@@ -46,11 +54,19 @@ This section describes the assertions provided by AssertJ Jakarta RESTful Web Se
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasCookie(java.lang.String,java.lang.String)[`hasCookie`]
 |Verifies that the actual `Response` sets a cookie with the given name and value.
 
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#doesNotHaveCookie(java.lang.String)[`doesNotHaveCookie`]
+|Verifies that the actual `Response` does not set a cookie with the given name, whatever its value.
+Since 0.2.0.
+
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasNoEntity()[`hasNoEntity`]
 |Verifies that the actual `Response` has no entity.
 
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasLink(java.lang.String)[`hasLink`]
 |Verifies that the actual `Response` has a link with the given relation.
+
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#doesNotHaveLink(java.lang.String)[`doesNotHaveLink`]
+|Verifies that the actual `Response` does not have a link with the given relation.
+Since 0.2.0.
 |===
 
 [source,java]

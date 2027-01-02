@@ -64,6 +64,7 @@ class JakartaJsonAssertionsExample {
     assertThat(profile).at("/nullField").isJsonNull();
     assertThat(profile).at("/tags").hasSize(2);
     assertThat(profile).containsKeys("name", "age");
+    assertThat(profile).doesNotContainKeys("password", "token");
     assertThat(profile).doesNotHaveValueAt("/password");
     assertThat(profile).at("/tags").isEqualToJson("[\"a\", \"b\"]");
     // end::more-values[]

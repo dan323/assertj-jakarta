@@ -37,6 +37,9 @@ This section describes the assertions provided by AssertJ Jakarta JSON Processin
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#containsKeys(java.lang.String\...)[`containsKeys`]
 |Verifies that the actual `JsonValue` is a JSON object containing the given keys.
 
+|{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#doesNotContainKeys(java.lang.String\...)[`doesNotContainKeys`]
+|Verifies that the actual `JsonValue` is a JSON object containing none of the given keys. Since 0.2.0.
+
 |{assertj-jakarta-json-javadoc}/io.github.dan323.assertj.jakarta.json/io/github/dan323/assertj/jakarta/json/api/JsonValueAssert.html#doesNotHaveValueAt(java.lang.String)[`doesNotHaveValueAt`]
 |Verifies that the actual `JsonValue` has no value at the given JSON Pointer.
 
