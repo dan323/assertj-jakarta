@@ -48,6 +48,7 @@ class JakartaWsRsAssertionsExample {
 
     assertThat(response).hasStatus(Response.Status.OK)
                         .hasMediaType(MediaType.APPLICATION_JSON_TYPE)
+                        .hasMediaType("application/json")
                         .hasHeader("X-Id", "42");
     // end::response[]
   }

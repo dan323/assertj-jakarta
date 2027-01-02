@@ -137,6 +137,33 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
     return myself;
   }
 
+  /// Verifies that the actual [Response] has the given media type, ignoring parameters such as `charset`.
+  ///
+  /// The string is parsed with [MediaType#valueOf(String)], then compared as by [#hasMediaType(MediaType)].
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.status(400).type("application/problem+json").build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).hasMediaType("application/problem+json");
+  ///
+  /// // this assertion fails
+  /// assertThat(response).hasMediaType("application/json");
+  /// ```
+  ///
+  /// @param expected the expected media type, such as `application/json`.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if the expected media type is `null`.
+  /// @throws IllegalArgumentException if the expected string is not a media type.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual media type is absent or different.
+  public ResponseAssert hasMediaType(String expected) {
+    requireNonNull(expected, "The expected media type should not be null");
+    return hasMediaType(MediaType.valueOf(expected));
+  }
+
   /// Verifies that the actual [Response] has a header with the given value among its values.
   /// The case of the header name is ignored.
   ///
