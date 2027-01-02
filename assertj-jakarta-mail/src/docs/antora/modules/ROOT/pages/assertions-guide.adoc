@@ -230,7 +230,21 @@ include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=header
 
 |{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#textContent()[`textContent`]
 |Navigates to the text content.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#htmlContent()[`htmlContent`]
+|Navigates to the HTML content.
+
+|{assertj-jakarta-mail-javadoc}/io.github.dan323.assertj.jakarta.mail/io/github/dan323/assertj/jakarta/mail/api/PartAssert.html#parts()[`parts`]
+|Navigates to the body parts of a multipart part.
 |===
+
+The text and HTML contents of a part are its own, or those of its first `text/plain` and `text/html` parts, searching as for a message.
+`parts()` only returns the direct parts: call it again to go down nested multiparts.
+
+[source,java]
+----
+include::example$java/example/mail/JakartaMailAssertionsExample.java[tags=nested,indent=0]
+----
 
 [[asinstanceof]]
 == Type-specific assertions with asInstanceOf

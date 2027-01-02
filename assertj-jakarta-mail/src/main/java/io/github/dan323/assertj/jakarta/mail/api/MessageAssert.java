@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractInstantAssert;
@@ -49,7 +50,6 @@ import jakarta.mail.Address;
 import jakarta.mail.Flags;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
-import jakarta.mail.Multipart;
 import jakarta.mail.Part;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeUtility;
@@ -867,14 +867,12 @@ public class MessageAssert extends AbstractAssert<MessageAssert, Message> {
   /// @throws AssertionError if the actual [Message] is not a multipart one.
   public PartListAssert parts() {
     isNotNull();
-    Object content = PartAssert.read(() -> PartAssert.hasType(actual.getDataHandler().getContentType(), "multipart/*")
-        ? actual.getContent()
-        : null);
-    if (!(content instanceof Multipart multipart)) {
+    Optional<List<Part>> parts = PartAssert.read(() -> PartAssert.findBodyParts(actual));
+    if (parts.isEmpty()) {
       String contentType = PartAssert.read(() -> actual.getDataHandler().getContentType());
       throw assertionError(shouldHaveContentType(actual, "multipart/*", contentType));
     }
-    return withStateOf(info, new PartListAssert(PartAssert.read(() -> PartAssert.bodyParts(multipart))));
+    return withStateOf(info, new PartListAssert(parts.get()));
   }
 
   private Address senderAddress() throws MessagingException {

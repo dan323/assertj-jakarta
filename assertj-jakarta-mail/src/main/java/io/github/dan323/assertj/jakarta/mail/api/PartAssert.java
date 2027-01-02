@@ -18,6 +18,7 @@ package io.github.dan323.assertj.jakarta.mail.api;
 import static io.github.dan323.assertj.jakarta.mail.api.AssertionStates.withStateOf;
 import static io.github.dan323.assertj.jakarta.mail.error.ShouldHaveContentType.shouldHaveContentType;
 import static io.github.dan323.assertj.jakarta.mail.error.ShouldHaveFileName.shouldHaveFileName;
+import static io.github.dan323.assertj.jakarta.mail.error.ShouldHaveHtmlContent.shouldHaveHtmlContent;
 import static io.github.dan323.assertj.jakarta.mail.error.ShouldHaveTextContent.shouldHaveTextContent;
 import static java.util.Objects.requireNonNull;
 
@@ -187,6 +188,61 @@ public class PartAssert extends AbstractAssert<PartAssert, Part> {
     return withStateOf(info, org.assertj.core.api.Assertions.assertThat(text));
   }
 
+  /// Returns assertions on the HTML content of the actual [Part]: the part itself if it is `text/html`, or its first
+  /// `text/html` part, searching nested multiparts and skipping attachments.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// MimeBodyPart part = new MimeBodyPart();
+  /// part.setText("Hello Ada", "utf-8", "html");
+  ///
+  /// // this assertion succeeds
+  /// assertThat(part).htmlContent().contains("Ada");
+  ///
+  /// // this assertion fails
+  /// assertThat(part).htmlContent().contains("Grace");
+  /// ```
+  ///
+  /// @return a new assertion object for the HTML content.
+  /// @throws AssertionError if the actual [Part] is `null`.
+  /// @throws AssertionError if the actual [Part] has no HTML content.
+  public AbstractStringAssert<?> htmlContent() {
+    isNotNull();
+    String html = read(() -> findText(actual, "text/html")).orElseThrow(() -> assertionError(shouldHaveHtmlContent(actual)));
+    return withStateOf(info, org.assertj.core.api.Assertions.assertThat(html));
+  }
+
+  /// Returns assertions on the body parts of a multipart [Part], without the parts nested in them.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// MimeBodyPart text = new MimeBodyPart();
+  /// text.setText("Hello");
+  /// MimeBodyPart part = new MimeBodyPart();
+  /// part.setContent(new MimeMultipart(text));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(part).parts().hasSize(1).first().textContent().isEqualTo("Hello");
+  ///
+  /// // this assertion fails
+  /// assertThat(part).parts().isEmpty();
+  /// ```
+  ///
+  /// @return a new assertion object.
+  /// @throws AssertionError if the actual [Part] is `null`.
+  /// @throws AssertionError if the actual [Part] is not a multipart one.
+  public PartListAssert parts() {
+    isNotNull();
+    Optional<List<Part>> parts = read(() -> findBodyParts(actual));
+    if (parts.isEmpty()) {
+      String contentType = read(() -> actual.getDataHandler().getContentType());
+      throw assertionError(shouldHaveContentType(actual, "multipart/*", contentType));
+    }
+    return withStateOf(info, new PartListAssert(parts.get()));
+  }
+
   // the reading of parts, shared with MessageAssert
 
   static String fileNameOf(Part part) throws MessagingException, IOException {
@@ -200,6 +256,14 @@ public class PartAssert extends AbstractAssert<PartAssert, Part> {
       parts.add(multipart.getBodyPart(i));
     }
     return parts;
+  }
+
+  /// The body parts of a multipart part, or nothing if the part is not one.
+  static Optional<List<Part>> findBodyParts(Part part) throws MessagingException, IOException {
+    if (hasType(part.getDataHandler().getContentType(), "multipart/*") && part.getContent() instanceof Multipart multipart) {
+      return Optional.of(bodyParts(multipart));
+    }
+    return Optional.empty();
   }
 
   static Optional<String> findText(Part part, String mimeType) throws MessagingException, IOException {
