@@ -27,6 +27,7 @@ import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveJsonSize.sho
 import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveJsonType.shouldHaveJsonType;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveValueAt.shouldHaveValueAt;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldHaveValueType.shouldHaveValueType;
+import static io.github.dan323.assertj.jakarta.json.error.ShouldNotContainJsonKeys.shouldNotContainJsonKeys;
 import static io.github.dan323.assertj.jakarta.json.error.ShouldNotHaveValueAt.shouldNotHaveValueAt;
 import static java.util.Objects.requireNonNull;
 
@@ -344,6 +345,42 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
     missing.removeAll(object.keySet());
     if (!missing.isEmpty()) {
       throw assertionError(shouldContainJsonKeys(actual, missing));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [JsonValue] is a JSON object containing none of the given keys.
+  /// A key whose value is the JSON literal `null` is present.
+  /// If no keys are given, it passes for any JSON object.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// JsonValue json = Json.createReader(new StringReader("{\"name\":\"Ada\"}")).readValue();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(json).doesNotContainKeys("password", "token");
+  ///
+  /// // this assertion fails
+  /// assertThat(json).doesNotContainKeys("name");
+  /// ```
+  ///
+  /// @param keys the unexpected keys.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if the keys are `null`.
+  /// @throws AssertionError if the actual [JsonValue] is `null`.
+  /// @throws AssertionError if the actual value is not a JSON object, or contains any of the given keys.
+  /// @since 0.2.0
+  public JsonValueAssert doesNotContainKeys(String... keys) {
+    requireNonNull(keys, "The unexpected keys should not be null");
+    isNotNull();
+    if (!(actual instanceof JsonObject object)) {
+      throw assertionError(shouldBeJsonObject(actual));
+    }
+    Set<String> found = new LinkedHashSet<>(List.of(keys));
+    found.retainAll(object.keySet());
+    if (!found.isEmpty()) {
+      throw assertionError(shouldNotContainJsonKeys(actual, found));
     }
     return myself;
   }

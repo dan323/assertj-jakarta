@@ -70,6 +70,10 @@ class JakartaWsRsAssertionsExample {
                        .hasLink("next")
                        .hasNoEntity();
 
+    assertThat(created).doesNotHaveStatus(Response.Status.INTERNAL_SERVER_ERROR)
+                       .doesNotHaveCookie("tracking")
+                       .doesNotHaveLink("previous");
+
     assertThat(Response.status(302).build()).isRedirection();
     assertThat(Response.status(404).build()).isClientError();
     assertThat(Response.serverError().build()).isServerError();
