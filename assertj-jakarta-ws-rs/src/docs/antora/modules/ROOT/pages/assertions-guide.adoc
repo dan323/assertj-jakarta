@@ -17,6 +17,9 @@ This section describes the assertions provided by AssertJ Jakarta RESTful Web Se
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasMediaType(jakarta.ws.rs.core.MediaType)[`hasMediaType`]
 |Verifies that the actual `Response` has the given media type, ignoring parameters such as `charset`.
 
+|{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasMediaType(java.lang.String)[`hasMediaType`]
+|Same, with the expected media type as a string, such as `application/problem+json`.
+
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#hasHeader(java.lang.String,java.lang.String)[`hasHeader`]
 |Verifies that the actual `Response` has a header with the given value among its values.
 |{assertj-jakarta-ws-rs-javadoc}/io.github.dan323.assertj.jakarta.ws.rs/io/github/dan323/assertj/jakarta/ws/rs/api/ResponseAssert.html#isSuccessful()[`isSuccessful`]
