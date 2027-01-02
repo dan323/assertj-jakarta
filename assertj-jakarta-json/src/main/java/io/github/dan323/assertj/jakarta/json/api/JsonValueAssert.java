@@ -351,6 +351,7 @@ public class JsonValueAssert extends AbstractAssert<JsonValueAssert, JsonValue> 
 
   /// Verifies that the actual [JsonValue] is a JSON object containing none of the given keys.
   /// A key whose value is the JSON literal `null` is present.
+  /// If no keys are given, it passes for any JSON object.
   ///
   /// Example:
   ///
