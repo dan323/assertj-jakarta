@@ -25,8 +25,8 @@ import jakarta.mail.Part;
 /// Assertions for a list of [Part]s, including all the assertions available for a [List].
 /// The assertions on a single element, such as [#first()], are [PartAssert]s.
 ///
-/// To create an instance of this class, navigate to it from a [MessageAssert], or use
-/// [InstanceOfAssertFactories#PARTS].
+/// To create an instance of this class, navigate to it from a [MessageAssert] or a
+/// [PartAssert], or use [InstanceOfAssertFactories#PARTS].
 ///
 /// @author dan323
 public class PartListAssert extends AbstractListAssert<PartListAssert, List<? extends Part>, Part, PartAssert> {

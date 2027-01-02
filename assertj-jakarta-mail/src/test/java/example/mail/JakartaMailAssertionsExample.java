@@ -114,6 +114,30 @@ class JakartaMailAssertionsExample {
   }
 
   @Test
+  void nestedParts() throws MessagingException {
+    // tag::nested[]
+    MimeBodyPart text = new MimeBodyPart();
+    text.setText("Hello Ada");
+    MimeBodyPart html = new MimeBodyPart();
+    html.setText("<p>Hello Ada</p>", "utf-8", "html");
+    MimeBodyPart body = new MimeBodyPart();
+    body.setContent(new MimeMultipart("alternative", text, html));
+    MimeMessage message = new MimeMessage((Session) null);
+    message.setContent(new MimeMultipart("mixed", body));
+
+    assertThat(message).parts()
+                       .first()
+                       .hasContentType("multipart/alternative")
+                       .htmlContent().contains("<p>");
+    assertThat(message).parts()
+                       .first()
+                       .parts().hasSize(2)
+                       .first()
+                       .hasContentType("text/plain");
+    // end::nested[]
+  }
+
+  @Test
   void headers() throws MessagingException {
     // tag::headers[]
     Message message = new MimeMessage((Session) null);
