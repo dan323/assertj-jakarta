@@ -63,6 +63,16 @@ class PartAssert_htmlContent_Test {
   }
 
   @Test
+  void should_keep_the_description() throws MessagingException {
+    // GIVEN
+    Part actual = textPart("<p>Hello</p>", "html");
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(actual).as("body").htmlContent().isEmpty());
+    // THEN
+    then(assertionError).hasMessageContaining("[body]");
+  }
+
+  @Test
   void should_return_the_content_of_an_html_part() throws MessagingException {
     // GIVEN
     Part actual = textPart("<p>Hello</p>", "html");
