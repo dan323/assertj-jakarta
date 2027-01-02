@@ -23,6 +23,8 @@ import static io.github.dan323.assertj.jakarta.validation.api.Assertions.assertT
 import static io.github.dan323.assertj.jakarta.validation.api.InstanceOfAssertFactories.CONSTRAINT_VIOLATIONS;
 // end::imports[]
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,9 @@ import jakarta.validation.constraints.NotBlank;
 class JakartaValidationAssertionsExample {
 
   record User(@NotBlank String name, @Email(message = "not a valid email") String email) {
+  }
+
+  record Article(List<@NotBlank String> tags, Map<String, @NotBlank String> titles) {
   }
 
   private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
@@ -63,6 +68,16 @@ class JakartaValidationAssertionsExample {
                           .hasViolationWithMessage("email", "not a valid email")
                           .hasViolationsExactlyAt("email");
     // end::more-violations[]
+  }
+
+  @Test
+  void propertyPaths() {
+    // tag::property-paths[]
+    var violations = validator.validate(new Article(List.of(""), Map.of("en", "")));
+
+    assertThat(violations).hasViolation("tags[0].<list element>")
+                          .hasViolation("titles[en].<map value>");
+    // end::property-paths[]
   }
 
   @Test

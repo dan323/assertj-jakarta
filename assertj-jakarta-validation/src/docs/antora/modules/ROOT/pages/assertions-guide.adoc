@@ -41,6 +41,49 @@ include::example$java/example/validation/JakartaValidationAssertionsExample.java
 NOTE: `hasViolationWithMessage` compares the interpolated message.
 Unless the constraint declares a literal `message`, it depends on the default locale.
 
+[[property-paths]]
+== Property paths
+
+The assertions compare the path you give as text with the whole of `getPropertyPath().toString()`.
+A part of a path matches nothing: `hasViolation("tags[0]")` fails, and `hasNoViolationsAt("tags[0]")` succeeds, even if that element of `tags` is invalid.
+
+The validation provider writes this text, so check the paths again if you change provider.
+Hibernate Validator writes them as follows.
+
+[%autowidth]
+|===
+|Invalid value |Declaration |Path
+
+|Property of a nested bean
+|`@Valid Address address`
+|`address.city`
+
+|Bean in a list
+|`List<@Valid Inner> inners`
+|`inners[0].x`
+
+|Element of a list
+|`List<@NotBlank String> tags`
+|`tags[0].<list element>`
+
+|Value of a map
+|`Map<String, @NotBlank String> map`
+|`map[k].<map value>`, where `k` is the key
+
+|Element of a set
+|`Set<@NotBlank String> labels`
+|`labels[].<iterable element>`
+
+|Method parameter
+|`void greet(@NotBlank String name)`
+|`greet.name`, or `greet.arg0` if the class is compiled without `-parameters`
+|===
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=property-paths,indent=0]
+----
+
 == A single constraint violation
 
 `violation` navigates to the only violation which matches, and fails if there is none or more than one.
