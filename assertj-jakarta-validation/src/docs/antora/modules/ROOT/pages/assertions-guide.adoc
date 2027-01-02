@@ -41,6 +41,16 @@ include::example$java/example/validation/JakartaValidationAssertionsExample.java
 NOTE: `hasViolationWithMessage` compares the interpolated message.
 Unless the constraint declares a literal `message`, it depends on the default locale.
 
+== Other collections of constraint violations
+
+`assertThat` accepts any `Collection` of constraint violations, such as those collected or sorted into a `List`.
+A `List` gets a `ConstraintViolationListAssert`, which offers the assertions of this guide and also the `List` {assertj-core-javadoc}/org.assertj.core/org/assertj/core/api/AbstractListAssert.html#method-summary[assertions].
+
+[source,java]
+----
+include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=violation-list,indent=0]
+----
+
 == A single constraint violation
 
 `violation` navigates to the only violation which matches, and fails if there is none or more than one.
@@ -101,6 +111,8 @@ Such a value is only accepted by the `assertThat` of `org.assertj.core.api.Asser
 ----
 include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=factory,indent=0]
 ----
+
+For a `List`, use `CONSTRAINT_VIOLATION_LIST` to keep the `List` assertions.
 
 [[javadoc]]
 == Javadoc

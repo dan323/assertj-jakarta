@@ -38,7 +38,9 @@ import jakarta.validation.ConstraintViolation;
 
 /// Assertions for a group of [ConstraintViolation]s.
 ///
-/// To create an instance of this class, invoke [Assertions#assertThat(java.util.Set)].
+/// To create an instance of this class, invoke [Assertions#assertThat(java.util.Set)] or
+/// [Assertions#assertThat(java.util.Collection)].
+/// A [List] gets a [ConstraintViolationListAssert] instead.
 ///
 /// @param <T> the type of the validated bean
 /// @author dan323

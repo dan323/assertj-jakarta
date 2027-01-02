@@ -15,6 +15,8 @@
  */
 package io.github.dan323.assertj.jakarta.validation.api;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.validation.ConstraintViolation;
@@ -33,6 +35,48 @@ public class Assertions implements InstanceOfAssertFactories {
   /// @return the created assertion
   public static <T> ConstraintViolationsAssert<T> assertThat(final Set<ConstraintViolation<T>> actual) {
     return new ConstraintViolationsAssert<>(actual);
+  }
+
+  /// Creates an assertion for any other collection of constraint violations.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// var violations = new ArrayDeque<>(validator.validate(new User("Ada", "not an email")));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(violations).hasViolation("email");
+  ///
+  /// // this assertion fails
+  /// assertThat(violations).hasViolation("name");
+  /// ```
+  ///
+  /// @param <T> the type of the validated bean
+  /// @param actual the actual value
+  /// @return the created assertion
+  public static <T> ConstraintViolationsAssert<T> assertThat(final Collection<? extends ConstraintViolation<T>> actual) {
+    return new ConstraintViolationsAssert<>(actual);
+  }
+
+  /// Creates an assertion for a list of constraint violations, which also offers the assertions of a [List].
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// var violations = new ArrayList<>(validator.validate(new User("Ada", "not an email")));
+  ///
+  /// // this assertion succeeds
+  /// assertThat(violations).hasViolation("email");
+  ///
+  /// // this assertion fails
+  /// assertThat(violations).hasViolation("name");
+  /// ```
+  ///
+  /// @param <T> the type of the validated bean
+  /// @param actual the actual value
+  /// @return the created assertion
+  public static <T> ConstraintViolationListAssert<T> assertThat(final List<? extends ConstraintViolation<T>> actual) {
+    return new ConstraintViolationListAssert<>(actual);
   }
 
   /// Creates an assertion for the given [ConstraintViolation].

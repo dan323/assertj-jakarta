@@ -15,6 +15,8 @@
  */
 package io.github.dan323.assertj.jakarta.validation.api;
 
+import java.util.List;
+
 import org.assertj.core.api.InstanceOfAssertFactory;
 
 import jakarta.validation.ConstraintViolation;
@@ -43,6 +45,25 @@ public interface InstanceOfAssertFactories {
   static <T> InstanceOfAssertFactory<Iterable, ConstraintViolationsAssert<T>> constraintViolations(Class<T> beanType) {
     return new InstanceOfAssertFactory<>(Iterable.class,
                                          actual -> new ConstraintViolationsAssert<>((Iterable<ConstraintViolation<T>>) actual));
+  }
+
+  /// [InstanceOfAssertFactory] for a list of constraint violations, assuming `Object` as bean type.
+  ///
+  /// @see #constraintViolationList(Class)
+  @SuppressWarnings("rawtypes") // rawtypes: using Class instance
+  InstanceOfAssertFactory<List, ConstraintViolationListAssert<Object>> CONSTRAINT_VIOLATION_LIST = constraintViolationList(Object.class);
+
+  /// [InstanceOfAssertFactory] for a list of constraint violations.
+  ///
+  /// @param <T> the type of the validated bean
+  /// @param beanType the bean type instance
+  /// @return the factory instance
+  ///
+  /// @see #CONSTRAINT_VIOLATION_LIST
+  @SuppressWarnings({ "rawtypes", "unchecked", "unused" }) // unused: parameter needed for type inference
+  static <T> InstanceOfAssertFactory<List, ConstraintViolationListAssert<T>> constraintViolationList(Class<T> beanType) {
+    return new InstanceOfAssertFactory<>(List.class,
+                                         actual -> new ConstraintViolationListAssert<>((List<ConstraintViolation<T>>) actual));
   }
 
   /// [InstanceOfAssertFactory] for a [ConstraintViolationException].

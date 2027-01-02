@@ -23,6 +23,9 @@ import static io.github.dan323.assertj.jakarta.validation.api.Assertions.assertT
 import static io.github.dan323.assertj.jakarta.validation.api.InstanceOfAssertFactories.CONSTRAINT_VIOLATIONS;
 // end::imports[]
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -63,6 +66,18 @@ class JakartaValidationAssertionsExample {
                           .hasViolationWithMessage("email", "not a valid email")
                           .hasViolationsExactlyAt("email");
     // end::more-violations[]
+  }
+
+  @Test
+  void violationList() {
+    // tag::violation-list[]
+    Comparator<ConstraintViolation<User>> byPath = Comparator.comparing(violation -> violation.getPropertyPath().toString());
+    List<ConstraintViolation<User>> violations = new ArrayList<>(validator.validate(new User("", "not an email")));
+    violations.sort(byPath);
+
+    assertThat(violations).isSortedAccordingTo(byPath) // List assertions are available too
+                          .hasViolationsExactlyAt("email", "name");
+    // end::violation-list[]
   }
 
   @Test
