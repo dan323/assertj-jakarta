@@ -46,6 +46,16 @@ class ConstraintViolationsAssert_hasViolation_Test {
   record Containers(List<@NotBlank String> tags, Map<String, @NotBlank String> map, List<@Valid Inner> inners) {
   }
 
+  record Sets(Set<@NotBlank String> labels, Set<@Valid Inner> inners) {
+  }
+
+  static class Greeter {
+
+    void greet(@NotBlank String name) {
+      // only its constraints matter
+    }
+  }
+
   @Test
   void should_fail_if_actual_is_null() {
     // GIVEN
@@ -178,6 +188,36 @@ class ConstraintViolationsAssert_hasViolation_Test {
                                .validate(new Containers(List.of(), Map.of(), List.of(new Inner(""))));
     // WHEN/THEN
     assertThat(violations).hasViolation("inners[0].x");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_set_element() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Sets(Set.of(""), Set.of()));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("labels[].<iterable element>");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_nested_bean_in_a_set() {
+    // GIVEN
+    var violations = Validation.buildDefaultValidatorFactory().getValidator()
+                               .validate(new Sets(Set.of(), Set.of(new Inner(""))));
+    // WHEN/THEN
+    assertThat(violations).hasViolation("inners[].x");
+  }
+
+  @Test
+  void should_pass_with_the_path_of_a_method_parameter() throws NoSuchMethodException {
+    // GIVEN
+    var method = Greeter.class.getDeclaredMethod("greet", String.class);
+    var violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables()
+                               .validateParameters(new Greeter(), method, new Object[] { "" });
+    // The parameter is only named if the class is compiled with -parameters
+    var parameter = method.getParameters()[0].getName();
+    // WHEN/THEN
+    assertThat(violations).hasViolation("greet." + parameter);
   }
 
 }

@@ -62,6 +62,10 @@ Hibernate Validator writes them as follows.
 |`List<@Valid Inner> inners`
 |`inners[0].x`
 
+|Bean in a set
+|`Set<@Valid Inner> inners`
+|`inners[].x`
+
 |Element of a list
 |`List<@NotBlank String> tags`
 |`tags[0].<list element>`
