@@ -27,7 +27,10 @@ import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveMediaType.s
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveNoEntity.shouldHaveNoEntity;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveStatus.shouldHaveStatus;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldHaveStatusFamily.shouldHaveStatusFamily;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldNotHaveCookie.shouldNotHaveCookie;
 import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldNotHaveHeader.shouldNotHaveHeader;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldNotHaveLink.shouldNotHaveLink;
+import static io.github.dan323.assertj.jakarta.ws.rs.error.ShouldNotHaveStatus.shouldNotHaveStatus;
 import static java.util.Objects.requireNonNull;
 
 import java.net.URI;
@@ -105,6 +108,58 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
   public ResponseAssert hasStatus(Response.Status status) {
     requireNonNull(status, "The expected status should not be null");
     return hasStatus(status.getStatusCode());
+  }
+
+  /// Verifies that the actual [Response] does not have the given status.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok().build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).doesNotHaveStatus(500);
+  ///
+  /// // this assertion fails
+  /// assertThat(response).doesNotHaveStatus(200);
+  /// ```
+  ///
+  /// @param status the unexpected status code.
+  /// @return `this` assertion object.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual [Response] has the given status.
+  /// @since 0.2.0
+  public ResponseAssert doesNotHaveStatus(int status) {
+    isNotNull();
+    if (actual.getStatus() == status) {
+      throw assertionError(shouldNotHaveStatus(actual, status));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] does not have the given status.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok().build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).doesNotHaveStatus(Response.Status.INTERNAL_SERVER_ERROR);
+  ///
+  /// // this assertion fails
+  /// assertThat(response).doesNotHaveStatus(Response.Status.OK);
+  /// ```
+  ///
+  /// @param status the unexpected status.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if the given status is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if the actual [Response] has the given status.
+  /// @since 0.2.0
+  public ResponseAssert doesNotHaveStatus(Response.Status status) {
+    requireNonNull(status, "The unexpected status should not be null");
+    return doesNotHaveStatus(status.getStatusCode());
   }
 
   /// Verifies that the actual [Response] has the given media type, ignoring parameters such as `charset`.
@@ -302,6 +357,35 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
     return myself;
   }
 
+  /// Verifies that the actual [Response] does not set a cookie with the given name, whatever its value.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok().cookie(new NewCookie.Builder("session").value("abc").build()).build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).doesNotHaveCookie("tracking");
+  ///
+  /// // this assertion fails
+  /// assertThat(response).doesNotHaveCookie("session");
+  /// ```
+  ///
+  /// @param name the cookie name.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if the name is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if there is a cookie with the given name.
+  /// @since 0.2.0
+  public ResponseAssert doesNotHaveCookie(String name) {
+    requireNonNull(name, "The cookie name should not be null");
+    isNotNull();
+    if (actual.getCookies().containsKey(name)) {
+      throw assertionError(shouldNotHaveCookie(actual, name));
+    }
+    return myself;
+  }
+
   /// Verifies that the actual [Response] has no entity.
   ///
   /// @return `this` assertion object.
@@ -327,6 +411,35 @@ public class ResponseAssert extends AbstractAssert<ResponseAssert, Response> {
     isNotNull();
     if (!actual.hasLink(relation)) {
       throw assertionError(shouldHaveLink(actual, relation));
+    }
+    return myself;
+  }
+
+  /// Verifies that the actual [Response] does not have a link with the given relation.
+  ///
+  /// Example:
+  ///
+  /// ```java
+  /// Response response = Response.ok().link("https://example.org/2", "next").build();
+  ///
+  /// // this assertion succeeds
+  /// assertThat(response).doesNotHaveLink("previous");
+  ///
+  /// // this assertion fails
+  /// assertThat(response).doesNotHaveLink("next");
+  /// ```
+  ///
+  /// @param relation the link relation.
+  /// @return `this` assertion object.
+  /// @throws NullPointerException if the relation is `null`.
+  /// @throws AssertionError if the actual [Response] is `null`.
+  /// @throws AssertionError if there is a link with the given relation.
+  /// @since 0.2.0
+  public ResponseAssert doesNotHaveLink(String relation) {
+    requireNonNull(relation, "The link relation should not be null");
+    isNotNull();
+    if (actual.hasLink(relation)) {
+      throw assertionError(shouldNotHaveLink(actual, relation));
     }
     return myself;
   }
