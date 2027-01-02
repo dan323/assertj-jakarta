@@ -23,6 +23,7 @@ import static org.assertj.core.util.FailureMessages.actualIsNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
@@ -62,6 +63,28 @@ class ConstraintViolationListAssert_hasNoViolationsAt_Test {
     var violations = new ArrayList<>(Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope")));
     // WHEN/THEN
     assertThat(violations).hasNoViolationsAt("name");
+  }
+
+  @Test
+  void should_not_call_the_error_message_supplier_if_there_is_no_violation_at_the_path() {
+    // GIVEN
+    var violations = new ArrayList<>(Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope")));
+    var calls = new AtomicInteger();
+    // WHEN
+    assertThat(violations).withFailMessage(() -> "custom " + calls.incrementAndGet()).hasNoViolationsAt("name");
+    // THEN
+    then(calls).hasValue(0);
+  }
+
+  @Test
+  void should_fail_with_the_message_of_the_error_message_supplier() {
+    // GIVEN
+    var violations = new ArrayList<>(Validation.buildDefaultValidatorFactory().getValidator().validate(new User("Ada", "nope")));
+    // WHEN
+    var assertionError = expectAssertionError(() -> assertThat(violations).withFailMessage(() -> "custom")
+                                                                          .hasNoViolationsAt("email"));
+    // THEN
+    then(assertionError).hasMessage("custom");
   }
 
 }

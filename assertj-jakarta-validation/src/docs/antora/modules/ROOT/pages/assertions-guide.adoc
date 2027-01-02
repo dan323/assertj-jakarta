@@ -51,6 +51,12 @@ A `List` gets a `ConstraintViolationListAssert`, which offers the assertions of 
 include::example$java/example/validation/JakartaValidationAssertionsExample.java[tags=violation-list,indent=0]
 ----
 
+Any other `Collection` gets a `ConstraintViolationsAssert`, which offers the `Iterable` assertions but not those which AssertJ only has for a `Collection`, such as `isUnmodifiable`.
+
+NOTE: A collection whose element type has a wildcard, such as `Set<ConstraintViolation<?>>` or `List<ConstraintViolation<?>>`, goes to AssertJ instead.
+This includes the violations of a `ConstraintViolationException`, and copies of them.
+Use `assertThat(exception).constraintViolations()` for the exception, or `asInstanceOf` with `InstanceOfAssertFactories.CONSTRAINT_VIOLATIONS` or `CONSTRAINT_VIOLATION_LIST`.
+
 == A single constraint violation
 
 `violation` navigates to the only violation which matches, and fails if there is none or more than one.

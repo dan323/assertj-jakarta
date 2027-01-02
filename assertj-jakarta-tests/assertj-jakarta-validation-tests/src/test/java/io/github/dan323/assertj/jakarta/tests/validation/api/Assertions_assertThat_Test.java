@@ -78,6 +78,16 @@ class Assertions_assertThat_Test {
   }
 
   @Test
+  void should_give_violation_assertions_for_the_elements_of_a_list() {
+    // GIVEN
+    List<ConstraintViolation<User>> violations = new ArrayList<>(violations());
+    // WHEN/THEN
+    assertThat(violations).filteredOn(violation -> violation.getPropertyPath().toString().equals("email"))
+                          .singleElement()
+                          .hasInvalidValue("nope");
+  }
+
+  @Test
   void should_leave_lists_of_other_types_to_assertj() {
     // GIVEN
     List<String> names = List.of("Ada");

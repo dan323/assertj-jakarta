@@ -15,7 +15,7 @@
  */
 package io.github.dan323.assertj.jakarta.validation.api;
 
-import static io.github.dan323.assertj.jakarta.validation.api.AssertionStates.withStateOf;
+import static io.github.dan323.assertj.jakarta.validation.api.AssertionStates.withStateForDelegation;
 
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
@@ -250,7 +250,7 @@ public class ConstraintViolationListAssert<T> extends
   }
 
   private ConstraintViolationsAssert<T> violations() {
-    return withStateOf(info, new ConstraintViolationsAssert<>(actual));
+    return withStateForDelegation(info, new ConstraintViolationsAssert<>(actual));
   }
 
 }

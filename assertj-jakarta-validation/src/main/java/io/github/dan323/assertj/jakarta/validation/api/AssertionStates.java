@@ -33,4 +33,14 @@ final class AssertionStates {
     return assertion;
   }
 
+  /// Copies the same state to an assertion which is only delegated to, without calling a supplier of the overriding error
+  /// message before an assertion fails.
+  /// Not for an assertion returned to the caller, which could then no longer set its own message as a [String].
+  static <A extends AbstractAssert<?, ?>> A withStateForDelegation(WritableAssertionInfo info, A delegate) {
+    delegate.getWritableAssertionInfo().description(info.description());
+    delegate.getWritableAssertionInfo().useRepresentation(info.representation());
+    delegate.getWritableAssertionInfo().overridingErrorMessage(info::overridingErrorMessage);
+    return delegate;
+  }
+
 }

@@ -38,6 +38,7 @@ public class Assertions implements InstanceOfAssertFactories {
   }
 
   /// Creates an assertion for any other collection of constraint violations.
+  /// It offers the `Iterable` assertions, but not those which AssertJ only has for a [Collection], such as `isUnmodifiable`.
   ///
   /// Example:
   ///
